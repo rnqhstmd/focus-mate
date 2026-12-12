@@ -202,7 +202,8 @@ final class JourneyMapUITests: XCTestCase {
 
     private func changeMapState(_ h: FocusMateUIHarness) {
         openSheet(h)
-        h.tap("journey.map.theme.dark")
+        // 기본값(어두운 지도)이 아닌 쪽으로 바꿔야 재실행 뒤 기본값 복귀를 확인할 수 있다.
+        h.tap("journey.map.theme.satellite")
         h.tap("journey.map.stops")
         XCTAssertTrue(h.waitForValue("journey.map.stops", "꺼짐"))
         closeSheet(h)
@@ -230,7 +231,9 @@ final class JourneyMapUITests: XCTestCase {
         h.tap("journey.timer.resume")
         XCTAssertTrue(h.waitForValue("journey.map.follow", "따라가는 중"))
         openSheet(h)
-        XCTAssertTrue(h.element("journey.map.theme.satellite").isSelected)
+        // 기본 테마는 어두운 지도다(2026-10-18 결정). 재실행하면 위성 선택이 풀리고 기본값으로 돌아온다.
+        XCTAssertTrue(h.element("journey.map.theme.dark").isSelected)
+        XCTAssertFalse(h.element("journey.map.theme.satellite").isSelected)
         XCTAssertEqual(h.value("journey.map.stops"), "켜짐")
     }
 

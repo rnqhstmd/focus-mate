@@ -10,8 +10,6 @@ enum CardTagKind: Equatable {
     var readyLCDText: String { self == .boarding ? "승차 준비" : "하차 준비" }
     /// 화면에 보이는 LCD 대기 문구(R27 "작은 시작이 / 오늘을 바꿔요.", R28 "하차 준비").
     var readyLCDDisplay: String { self == .boarding ? "작은 시작이\n오늘을 바꿔요." : "하차 준비" }
-    /// LCD 아래쪽 안내(R28). 승차 시안에는 없다.
-    var readyLCDHint: String? { self == .boarding ? nil : "아래 태그 영역에 카드를 대주세요" }
     /// 화면 아래 안내. 승차는 카드를 눌렀을 때만, 하차는 늘 보인다(R27·R28).
     static let pushHint = "카드를 위의 단말기로 올려주세요"
     /// 하차 인식 뒤 아래 안내(R29).
@@ -49,16 +47,19 @@ struct CardTagScreen: View {
     @State private var requestsCardFocus = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let space = "cardTag"
     private let geometry = BoardingGeometry()
     /// 시안 R12·R29: 인식되면 카드가 211x123(0.78배)으로 줄어 태그 영역 가운데에 놓인다.
     private static let recognizedScale: CGFloat = 211 / 270
     private static let background = Color(hex: 0x101411)
-    private static let hintColor = Color(hex: 0xBDC8BF)
+    private static let hintColor = FMDesign.secondaryText
 
     private var reduceMotion: Bool { services.reduceMotion(system: systemReduceMotion) }
     private var prefix: String { kind.idPrefix }
+    /// 큰 글자에서는 본문이 커지는 만큼 단말기·카드가 화면 밖으로 밀리지 않게 여백을 줄인다(D-23).
+    private var compact: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -72,11 +73,11 @@ struct CardTagScreen: View {
             terminal
                 .opacity(entered || reduceMotion ? 1 : 0)
             if kind == .alighting {
-                Color.clear.frame(height: 61)
+                Color.clear.frame(height: compact ? 24 : 61)
             } else {
                 Color.clear.frame(height: 73)
                 Image(systemName: "chevron.up.2").font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(Color(hex: 0xC5CFC7))
+                    .foregroundStyle(FMDesign.textSoft)
                     .frame(width: 22, height: 22)
                     .opacity(controller.isRecognized ? 0 : 1)
                     .accessibilityHidden(true)
@@ -85,7 +86,7 @@ struct CardTagScreen: View {
             card
                 .offset(y: entered || reduceMotion ? 0 : 80)
                 .opacity(entered || reduceMotion ? 1 : 0)
-            Color.clear.frame(height: 21)
+            Color.clear.frame(height: compact ? 8 : 21)
             notices
             Spacer(minLength: 0)
         }
@@ -142,23 +143,31 @@ struct CardTagScreen: View {
     private var alightingHeader: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("여행의 마지막 정류장").font(FontCatalog.fixed(11))
+                Text("여행의 마지막 정류장").font(FontCatalog.text(11, relativeTo: .caption2))
                 Spacer(minLength: 8)
-                Text("하차 태그").font(FontCatalog.fixed(12))
+                Text("하차 태그").font(FontCatalog.text(12, relativeTo: .caption))
             }
             .foregroundStyle(Color(hex: 0x9AA59C))
             .padding(.leading, 24).padding(.trailing, 25)
-            .frame(height: 16)
-            .padding(.top, 12)
-            Text("도착했어요.\n하차 태그를 해주세요.")
-                .font(FontCatalog.fixed(27, weight: .bold)).foregroundStyle(.white)
+            .frame(minHeight: 16)
+            .padding(.top, compact ? 4 : 12)
+            // 인식된 뒤에는 아래 안내("하차 완료")와 같은 말을 한다(D-07).
+            // 두 제목을 겹쳐 높이를 두 줄 제목에 고정한다 — 바뀌는 순간 단말기·카드가 위로 튀지 않게.
+            ZStack {
+                alightTitle("도착했어요.\n하차 태그를 해주세요.").opacity(controller.isRecognized ? 0 : 1)
+                    .accessibilityHidden(controller.isRecognized)
+                alightTitle("하차했어요.").opacity(controller.isRecognized ? 1 : 0)
+                    .accessibilityHidden(!controller.isRecognized)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, compact ? 10 : 30)
+            Text(subtitle ?? " ").font(FontCatalog.text(13, relativeTo: .footnote)).foregroundStyle(FMDesign.textMuted)
                 .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 30)
-            Text(subtitle ?? " ").font(FontCatalog.fixed(13)).foregroundStyle(Color(hex: 0xAAB5AC))
-                .padding(.top, 12)
-            Color.clear.frame(height: 15)
+                .padding(.horizontal, 24)
+                .padding(.top, compact ? 6 : 12)
+            Color.clear.frame(height: compact ? 4 : 15)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityHidden(true)
     }
 
@@ -172,7 +181,7 @@ struct CardTagScreen: View {
                     .frame(width: 156, height: 4).padding(.top, 13)
                 lcd(trailing: trailing).padding(.top, 18)
                 tagArea.padding(.top, 25)
-                Text("FOCUS MATE").font(FontCatalog.fixed(8)).foregroundStyle(Color(hex: 0xA8B0AC))
+                Text("FOCUS MATE").font(FontCatalog.fixed(8)).foregroundStyle(FMDesign.textMuted)
                     .padding(.top, 5)
                 Spacer(minLength: 0)
             }
@@ -219,7 +228,7 @@ struct CardTagScreen: View {
                     .foregroundStyle(Color(hex: 0xC0C7C2))
                 Spacer()
                 Text(trailing).font(FontCatalog.fixed(kind == .boarding ? 10 : 11, weight: .bold)).monospacedDigit()
-                    .foregroundStyle(Color(hex: 0xF1F3F1))
+                    .foregroundStyle(FMDesign.textStrong)
             }
             .frame(height: 14)
             .padding(.horizontal, 11).padding(.top, 9)
@@ -233,7 +242,7 @@ struct CardTagScreen: View {
             .accessibilityIdentifier("\(prefix).lcdStatus")
         }
         .frame(width: 201, height: 125)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(hex: 0x090B0C)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(FMDesign.background))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(Color(hex: controller.isRecognized ? 0x848F87 : 0x5D625F), lineWidth: 1))
     }
@@ -248,9 +257,6 @@ struct CardTagScreen: View {
                 Text(kind.readyLCDDisplay).font(FontCatalog.fixed(18, weight: .bold)).foregroundStyle(.white)
                     .padding(.top, 13)
                 Spacer(minLength: 0)
-                if let hint = kind.readyLCDHint {
-                    Text(hint).font(FontCatalog.fixed(9)).foregroundStyle(Color(hex: 0xB5B5BA)).padding(.bottom, 15)
-                }
             }
             .frame(maxWidth: .infinity)
         }
@@ -266,10 +272,10 @@ struct CardTagScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 4) {
                         Text(PassIdentity.displayName).font(FontCatalog.fixed(12, weight: .bold)).foregroundStyle(.white)
-                        Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Color(hex: 0xEEF2EF))
+                        Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(FMDesign.textStrong)
                     }
                     .padding(.top, 20)
-                    Text("나의 Focus Mate").font(FontCatalog.fixed(8, weight: .bold)).foregroundStyle(Color(hex: 0xCBD3CE))
+                    Text("나의 Focus Mate").font(FontCatalog.fixed(8, weight: .bold)).foregroundStyle(FMDesign.textSoft)
                         .padding(.top, 17)
                     if let number = model.currentCardNumberText {
                         Text(number).font(FontCatalog.fixed(7)).foregroundStyle(Color(hex: 0xB7C1BA)).padding(.top, 6)
@@ -280,13 +286,13 @@ struct CardTagScreen: View {
             } else {
                 VStack(spacing: 0) {
                     Text("하차 완료").font(FontCatalog.fixed(14, weight: .bold)).foregroundStyle(.white).padding(.top, 33)
-                    Text(PassIdentity.displayName).font(FontCatalog.fixed(9, weight: .bold)).foregroundStyle(Color(hex: 0xCBD3CE))
+                    Text(PassIdentity.displayName).font(FontCatalog.fixed(9, weight: .bold)).foregroundStyle(FMDesign.textSoft)
                         .padding(.top, 8)
                 }
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topTrailing) {
                     Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Color(hex: 0xEEF2EF)).padding(.top, 18).padding(.trailing, 15)
+                        .foregroundStyle(FMDesign.textStrong).padding(.top, 18).padding(.trailing, 15)
                 }
             }
         }
@@ -344,25 +350,33 @@ struct CardTagScreen: View {
 
     private func syncLayout() { controller.updateLayout(cardRest: cardRest, tagArea: tagFrame) }
 
+    private func alightTitle(_ text: String) -> some View {
+        Text(text)
+            .font(FontCatalog.text(compact ? 22 : 27, weight: .bold, relativeTo: .title2)).foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.75)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     // MARK: 아래 안내(시안 y=772)
 
     @ViewBuilder private var notices: some View {
         VStack(spacing: 0) {
             if controller.showsSaveFailure {
-                Text(kind.failureText).font(FontCatalog.fixed(12)).foregroundStyle(.orange)
+                Text(kind.failureText).font(FontCatalog.text(12, relativeTo: .footnote)).foregroundStyle(.orange)
                     .accessibilityIdentifier("\(prefix).saveFailure")
             } else if kind == .alighting {
                 Text(controller.isRecognized ? CardTagKind.alightedHint : CardTagKind.pushHint)
-                    .font(FontCatalog.fixed(12)).foregroundStyle(Self.hintColor)
+                    .font(FontCatalog.text(12, relativeTo: .footnote)).foregroundStyle(Self.hintColor)
                     .accessibilityIdentifier("\(prefix).tapHint")
             } else if controller.showsTapHint {
-                Text(CardTagKind.pushHint).font(FontCatalog.fixed(12)).foregroundStyle(Self.hintColor)
+                Text(CardTagKind.pushHint).font(FontCatalog.text(12, relativeTo: .footnote)).foregroundStyle(Self.hintColor)
                     .accessibilityIdentifier("\(prefix).tapHint")
             }
             // 끌기는 의도된 몰입 동작이라 화면에 탭 대체 버튼을 두지 않는다. 화면 낭독기는 카드 낭독 동작으로 활성화한다.
         }
         .multilineTextAlignment(.center)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.horizontal, 24)
     }
 

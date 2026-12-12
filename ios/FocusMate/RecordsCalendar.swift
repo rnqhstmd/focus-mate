@@ -190,8 +190,16 @@ struct RecordsBrowser: Equatable {
 
     /// 선택 연도 안에서 하루씩 움직인다(VoiceOver 조정).
     @discardableResult mutating func stepDay(by delta: Int) -> Bool {
-        guard let next = selectedDay.adding(days: delta), next.year == year else { return false }
+        guard let next = steppedDay(by: delta) else { return false }
         return select(next)
+    }
+
+    /// 하루 이동이 가능한지(오늘을 넘지 않고 선택 연도 안). ‹ › 버튼의 활성 상태에 쓴다.
+    func canStepDay(by delta: Int) -> Bool { steppedDay(by: delta) != nil }
+
+    private func steppedDay(by delta: Int) -> RecordDay? {
+        guard let next = selectedDay.adding(days: delta), next.year == year, next <= today else { return nil }
+        return next
     }
 
     mutating func moveYear(by delta: Int, records: [RecordSnapshot]) {

@@ -48,7 +48,7 @@ final class DepartureBriefingUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.2)
         }
         XCTAssertTrue(start.exists && start.isHittable)
-        XCTAssertEqual(h.element("journey.briefingSentence").value as? String, "버스 출발합니다")
+        XCTAssertEqual(h.element("journey.briefingSentence").value as? String, "버스 출발해요")
         // 보조: 실제 VoiceOver 포커스는 W14 실기기
         XCTAssertEqual(try briefingDiag(h)["focus"] as? String, "start")
 
@@ -86,7 +86,7 @@ final class DepartureBriefingUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: timeout))
         XCTAssertTrue(start.isHittable)
         let sentence = try XCTUnwrap(h.element("journey.briefingSentence").value as? String)
-        for part in ["문을 닫습니다", "자리에 앉아주세요", "버스 출발합니다"] {
+        for part in ["문을 닫아요", "자리에 앉아주세요", "버스 출발해요"] {
             XCTAssertTrue(sentence.contains(part), sentence)
         }
         // 보조: 실제 VoiceOver 포커스는 W14 실기기

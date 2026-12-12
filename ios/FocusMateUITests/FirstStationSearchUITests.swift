@@ -16,10 +16,9 @@ final class FirstStationSearchUITests: XCTestCase {
 
         XCTAssertTrue(element("screen.initialStationEntry", in: app).waitForExistence(timeout: timeout))
         XCTAssertTrue(element("search.query", in: app).waitForExistence(timeout: timeout))
-        let prompt = element("search.prompt", in: app)
-        XCTAssertTrue(prompt.waitForExistence(timeout: timeout))
-        XCTAssertEqual(prompt.label, "정류장 이름이나 번호를 입력하세요")
-        XCTAssertEqual(resultButtons(in: app).count, 0)
+        XCTAssertFalse(element("search.prompt", in: app).exists)
+        XCTAssertTrue(resultButtons(in: app).firstMatch.waitForExistence(timeout: timeout))
+        XCTAssertLessThanOrEqual(resultButtons(in: app).count, 5)
         XCTAssertFalse(element("search.resetNotice", in: app).exists)
         let confirm = element("search.confirm", in: app)
         XCTAssertTrue(confirm.exists)

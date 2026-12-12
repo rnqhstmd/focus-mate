@@ -69,6 +69,17 @@ extension AppModel {
         }
     }
 
+    /// 분을 바꾸고 후보 하나 자동 선택·가까운 시간 제안을 갱신한다.
+    func setJourneyMinutes(_ minutes: Int) {
+        journeyPlan.setMinutes(minutes)
+        settleJourneyPlan()
+    }
+
+    func settleJourneyPlan() {
+        guard let catalog = routeCatalog, let origin = journeyOrigin else { return }
+        journeyPlan.settle(origin: origin, catalog: catalog)
+    }
+
     @discardableResult
     func chooseJourneyRoute(_ routeID: String) -> Bool {
         guard let catalog = routeCatalog, let origin = journeyOrigin else { return false }

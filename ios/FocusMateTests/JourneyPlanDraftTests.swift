@@ -67,7 +67,7 @@ final class JourneyPlanDraftTests: XCTestCase {
         XCTAssertEqual(d.candidates(origin: origin, catalog: catalog), [])
         let state = d.proceedState(origin: origin, catalog: catalog)
         XCTAssertEqual(state, .noCandidates)
-        XCTAssertEqual(state.title, "이 시간의 도착 후보가 없어요")
+        XCTAssertEqual(state.title, "가까운 시간을 골라주세요")
         XCTAssertFalse(state.isEnabled)
     }
 
@@ -107,7 +107,7 @@ final class JourneyPlanDraftTests: XCTestCase {
         XCTAssertEqual(selection.destination, "성동구민체육센터")
         XCTAssertEqual(selection.stops, 12)
         XCTAssertGreaterThan(selection.distanceMeters, 0)
-        XCTAssertEqual(state.title, "이 여정 준비하기")
+        XCTAssertEqual(state.title, "이 여행 준비하기")
         XCTAssertTrue(state.isEnabled)
     }
 

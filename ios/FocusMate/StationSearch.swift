@@ -37,6 +37,23 @@ enum StationSearch {
         return .results(options, overflow: ranked.count > limit)
     }
 
+    /// 빈 검색어일 때 보여 줄 추천 정류장: 지나는 노선이 많은 순, 같으면 이름·id 순 `count`곳.
+    static func recommended(in catalog: RouteCatalog, count: Int = 5) -> [StopSearchOption] {
+        catalog.stops.indices
+            .map { (index: $0, routes: catalog.visits(stopIndex: $0).count) }
+            .sorted { lhs, rhs in
+                if lhs.routes != rhs.routes { return lhs.routes > rhs.routes }
+                let (a, b) = (catalog.stops[lhs.index], catalog.stops[rhs.index])
+                return a.name != b.name ? a.name < b.name : a.id < b.id
+            }
+            .prefix(count)
+            .map { entry in
+                let stop = catalog.stops[entry.index]
+                return StopSearchOption(id: stop.id, stopIndex: entry.index, name: stop.name, ars: stop.ars,
+                                        boundLabel: catalog.boundLabel(stopIndex: entry.index))
+            }
+    }
+
     private static func numberMatches(_ term: String, in catalog: RouteCatalog) -> [Int] {
         catalog.stops.indices.compactMap { index -> (stage: Int, ars: String, id: String, index: Int)? in
             guard let ars = catalog.stops[index].ars, ars.hasPrefix(term) else { return nil }

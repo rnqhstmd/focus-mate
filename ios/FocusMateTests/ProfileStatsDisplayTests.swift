@@ -9,7 +9,7 @@ final class ProfileStatsDisplayTests: XCTestCase {
 
         XCTAssertEqual(display.journeysText, "0")
         XCTAssertEqual(display.timeText, "0 min")
-        XCTAssertEqual(display.journeysAccessibilityLabel, "완료한 여정, 0회")
+        XCTAssertEqual(display.journeysAccessibilityLabel, "완료한 여행, 0회")
         XCTAssertEqual(display.timeAccessibilityLabel, "함께한 시간, 0분")
         XCTAssertNil(display.errorMessage)
     }
@@ -20,7 +20,7 @@ final class ProfileStatsDisplayTests: XCTestCase {
 
         XCTAssertEqual(display.journeysText, "3")
         XCTAssertEqual(display.timeText, "1 h 5 min")
-        XCTAssertEqual(display.journeysAccessibilityLabel, "완료한 여정, 3회")
+        XCTAssertEqual(display.journeysAccessibilityLabel, "완료한 여행, 3회")
         XCTAssertEqual(display.timeAccessibilityLabel, "함께한 시간, 1시간 5분")
         XCTAssertNil(display.errorMessage)
     }
@@ -31,7 +31,7 @@ final class ProfileStatsDisplayTests: XCTestCase {
 
         XCTAssertEqual(display.journeysText, "-")
         XCTAssertEqual(display.timeText, "-")
-        XCTAssertEqual(display.journeysAccessibilityLabel, "완료한 여정")
+        XCTAssertEqual(display.journeysAccessibilityLabel, "완료한 여행")
         XCTAssertEqual(display.timeAccessibilityLabel, "함께한 시간")
         XCTAssertEqual(display.errorMessage, "기록을 불러오지 못했어요")
     }

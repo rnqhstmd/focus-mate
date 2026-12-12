@@ -57,7 +57,7 @@ final class LargeTextUITests: XCTestCase {
         candidate.tap()
 
         XCTAssertTrue(proceed.isHittable, "후보 선택 뒤 진행 버튼이 닿지 않음")
-        XCTAssertEqual(proceed.label, "이 여정 준비하기")
+        XCTAssertEqual(proceed.label, "이 여행 준비하기")
         proceed.tap()
 
         XCTAssertTrue(element("screen.preparation", in: app).waitForExistence(timeout: timeout))

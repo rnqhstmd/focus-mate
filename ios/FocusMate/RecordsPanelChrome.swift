@@ -83,7 +83,7 @@ struct RecordsTabBar: View {
             }
         }
         .padding(3)
-        .background(Color(hex: 0x181C19), in: RoundedRectangle(cornerRadius: 10))
+        .background(FMDesign.fillSubtle, in: RoundedRectangle(cornerRadius: 10))
     }
 
     private func label(_ tab: Tab) -> some View {

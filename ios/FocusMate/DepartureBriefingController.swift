@@ -12,7 +12,7 @@ protocol DepartureConfirming: AnyObject {
 final class DepartureBriefingController {
     enum FocusTarget: Equatable { case startButton }
 
-    nonisolated static let sentences = ["문을 닫습니다", "자리에 앉아주세요", "버스 출발합니다"]
+    nonisolated static let sentences = ["문을 닫아요", "자리에 앉아주세요", "버스 출발해요"]
     nonisolated static let interval: Duration = .milliseconds(1700)
 
     private(set) var visibleIndex = 0

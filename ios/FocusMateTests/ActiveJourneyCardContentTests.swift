@@ -18,7 +18,7 @@ final class ActiveJourneyCardContentTests: XCTestCase {
     func testAC1_일시정지_여정의_카드_필드() throws {
         let card = ActiveJourneyCardContent(journey: departed(elapsed: 90))
         XCTAssertEqual(card.kind, .resumable)
-        XCTAssertEqual(card.title, "잠시 멈춘 여정이 있어요.")
+        XCTAssertEqual(card.title, "잠시 멈춘 여행이 있어요.")
         XCTAssertEqual(card.task, "책 읽기")
         XCTAssertEqual(card.busText, "지선 2014")
         XCTAssertEqual(card.remainingText, "24 min 남음")
@@ -59,7 +59,7 @@ final class ActiveJourneyCardContentTests: XCTestCase {
     // 깨짐: 카드를 한 요소로 낭독할 라벨에 제목·할 일·버스·남은 시간·경로가 빠지면 실패한다.
     func testAC32_카드_낭독_라벨은_모든_정보를_포함한다() throws {
         let card = ActiveJourneyCardContent(journey: departed(elapsed: 90))
-        for part in ["잠시 멈춘 여정이 있어요.", "책 읽기", "지선 2014", "24 min 남음", "독서 · 서울숲 입구까지"] {
+        for part in ["잠시 멈춘 여행이 있어요.", "책 읽기", "지선 2014", "24 min 남음", "독서 · 서울숲 입구까지"] {
             XCTAssertTrue(card.accessibilityLabel.contains(part), part)
         }
         XCTAssertFalse(card.accessibilityLabel.contains("→"))

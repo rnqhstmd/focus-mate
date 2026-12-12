@@ -383,7 +383,7 @@ final class AlightingModelTests: XCTestCase {
     }
 
     // 깨짐: 진행 여정 상태와 상관없이 메뉴에서 준비가 빠지면 실패.
-    // AC-21 시안 우선 변경(R34): 도착 여정이어도 메뉴에 준비("새 여정 시작")가 남는다.
+    // AC-21 시안 우선 변경(R34): 도착 여정이어도 메뉴에 준비("새 여행 시작")가 남는다.
     @MainActor
     func testAC21_도착_여정이어도_메뉴에_준비가_남는다() throws {
         let arrived = try makeModel(active: active(), probe: LifecycleProbe())

@@ -108,7 +108,7 @@ final class JourneyPlanDraftCatalogTests: XCTestCase {
         draft.setMinutes(15)
         let state = draft.proceedState(origin: origin(), catalog: try F.multi())
         XCTAssertEqual(state, .noCandidates)
-        XCTAssertEqual(state.title, "이 시간의 도착 후보가 없어요")
+        XCTAssertEqual(state.title, "가까운 시간을 골라주세요")
     }
 
     // 깨짐: ready가 후보의 값(버스 종류·번호·도착·거리·방면)으로 JourneySelection을 만들지 않으면 실패한다.
@@ -123,7 +123,7 @@ final class JourneyPlanDraftCatalogTests: XCTestCase {
             destinationStopID: "D", destination: "디", stops: 3, distanceMeters: 1800
         )
         XCTAssertEqual(state, .ready(expected))
-        XCTAssertEqual(state.title, "이 여정 준비하기")
+        XCTAssertEqual(state.title, "이 여행 준비하기")
     }
 
     // 깨짐: 지선 노선을 골랐는데 busKind/거리를 다른 노선 값으로 채우면 실패한다.

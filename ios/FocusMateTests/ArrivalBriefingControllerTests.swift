@@ -70,7 +70,7 @@ final class ArrivalBriefingControllerTests: XCTestCase {
     func test도착_안내_내용은_경로_문구와_세_문장을_만든다() {
         let c = content()
         XCTAssertEqual(c.routeText, "2014 · 서울숲 입구 도착")
-        XCTAssertEqual(c.sentences, ["곧 서울숲 입구에 도착합니다", "버스가 멈추면 일어나주세요", "카드를 찍고 내려주세요"])
+        XCTAssertEqual(c.sentences, ["곧 서울숲 입구에 도착해요", "버스가 멈추면 일어나주세요", "카드를 찍고 내려주세요"])
     }
 
     // 깨짐: 번호·도착지 이름을 카탈로그가 아니라 저장된 여정 값에서 가져오지 않으면 실패(카탈로그 밖 id여도 만들어진다).
@@ -80,7 +80,7 @@ final class ArrivalBriefingControllerTests: XCTestCase {
             phase: .departed)
         let c = ArrivalBriefingContent(journey: journey)
         XCTAssertEqual(c.routeText, "N37 · 저장된 도착지 도착")
-        XCTAssertEqual(c.sentences.first, "곧 저장된 도착지에 도착합니다")
+        XCTAssertEqual(c.sentences.first, "곧 저장된 도착지에 도착해요")
     }
 
     // 깨짐: 간격이 1700ms가 아니거나 순서가 틀리거나 중간에 확인 버튼이 먼저 켜지면 실패.

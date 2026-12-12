@@ -23,14 +23,14 @@ struct JourneyStopPanel: View {
                 row(marker: Circle().fill(FMDesign.routeColor(kind: map.journey.routeKind)).frame(width: 12, height: 12)
                         .overlay(Circle().strokeBorder(Color(hex: 0x0A0D10), lineWidth: 1))
                         .padding(4).background(Color.white.opacity(0.07), in: Circle())) {
-                    caption("다음 정류장", color: Color(hex: 0xC2C9D0))
+                    caption("다음 정류장", color: FMDesign.textCoolSoft)
                     Text(stops[next].name).font(FontCatalog.text(15, weight: .bold, relativeTo: .headline))
                         .foregroundStyle(.white)
                 }
                 .padding(.top, 18)
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(middle.prefix(Self.middleLimit), id: \.id) { stop in
-                        caption("\(stop.index) · \(stop.name)", color: Color(hex: 0x929BA6))
+                        caption(stop.name, color: Color(hex: 0x929BA6))
                     }
                     if middle.count > Self.middleLimit {
                         caption("외 \(middle.count - Self.middleLimit)개", color: Color(hex: 0x929BA6))
@@ -52,7 +52,7 @@ struct JourneyStopPanel: View {
         }
         .frame(minWidth: 128, maxWidth: 200, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: 22).fill(Color(hex: 0x090B0E).opacity(0.85))
+            RoundedRectangle(cornerRadius: 22).fill(FMDesign.background.opacity(0.85))
                 .overlay(RoundedRectangle(cornerRadius: 22).fill(Color.white.opacity(0.125)))
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)

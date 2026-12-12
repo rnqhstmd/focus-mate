@@ -85,7 +85,7 @@ struct SettingsPlaceholderView: View {
                 .ignoresSafeArea()
             // 시안 R20: 아래 시트(좌우 12, 바닥 25, 반경 28, 흰 20% 테두리), 안쪽 23, 제목 위 33.
             VStack(alignment: .leading, spacing: 0) {
-                Text(Destination.settings.title).font(FontCatalog.text(22, weight: .bold, relativeTo: .title2))
+                Text(ProfileCopy.appInfoTitle).font(FontCatalog.text(22, weight: .bold, relativeTo: .title2))
                     .foregroundStyle(.white)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("screen.settings")

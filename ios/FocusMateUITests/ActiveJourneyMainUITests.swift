@@ -24,8 +24,8 @@ final class ActiveJourneyMainUITests: XCTestCase {
         XCTAssertTrue(h.element("screen.main").waitForExistence(timeout: timeout))
         let card = h.element("main.activeJourney")
         XCTAssertTrue(card.waitForExistence(timeout: timeout))
-        XCTAssertTrue(card.label.contains("여정이 있어요"), card.label)
-        XCTAssertFalse(card.label.contains("진행 중인 여정"), card.label)
+        XCTAssertTrue(card.label.contains("여행이 있어요"), card.label)
+        XCTAssertFalse(card.label.contains("진행 중인 여행"), card.label)
         XCTAssertFalse(h.element("screen.journey").waitForExistence(timeout: 1))
         XCTAssertTrue(h.element("screen.main").exists)
         XCTAssertTrue(try activeJourney(h) is [String: Any])
@@ -38,7 +38,7 @@ final class ActiveJourneyMainUITests: XCTestCase {
         XCTAssertTrue(h.element("main.activeJourney").waitForExistence(timeout: timeout))
 
         h.app.buttons["open.preparation"].tap()
-        let confirm = h.alertButton("main.newJourney.confirm", label: "새 여정 시작")
+        let confirm = h.alertButton("main.newJourney.confirm", label: "새 여행 시작")
         XCTAssertTrue(confirm.waitForExistence(timeout: timeout))
         confirm.tap()
 
@@ -55,7 +55,7 @@ final class ActiveJourneyMainUITests: XCTestCase {
         XCTAssertTrue(h.element("main.activeJourney").waitForExistence(timeout: timeout))
 
         h.app.buttons["open.preparation"].tap()
-        let confirm = h.alertButton("main.newJourney.confirm", label: "새 여정 시작")
+        let confirm = h.alertButton("main.newJourney.confirm", label: "새 여행 시작")
         XCTAssertTrue(confirm.waitForExistence(timeout: timeout))
         confirm.tap()
 

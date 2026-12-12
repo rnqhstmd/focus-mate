@@ -41,17 +41,22 @@ struct JourneyAbandonBar: View {
                     .accessibilityIdentifier("journey.abandon")
                     .accessibilityFocused($abandonFocused)
                 }
-                // 같은 문구를 타이머가 이미 보이고 있으면 식별자가 겹치지 않게 그리지 않는다.
-                if flow.showsFailure && !timer.showsTransitionFailure {
-                    Text(JourneyLifecycleText.saveFailure).font(FontCatalog.style(.subheadline)).foregroundStyle(.orange)
-                        .multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                        .accessibilityIdentifier("journey.timer.saveFailure")
-                }
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .accessibilityHidden(flow.isConfirming)
+            // 실패 문구는 버튼과 다른 묶음에 둔다. 같은 VStack이면 버튼의 접근성 영역이 문구 폭까지 커져
+            // 영역 가운데(원 밖)를 누르면 포기 창이 다시 열리지 않았다. 같은 문구를 타이머가 이미 보이면 그리지 않는다.
+            if flow.showsFailure && !timer.showsTransitionFailure {
+                Text(JourneyLifecycleText.saveFailure).font(FontCatalog.style(.subheadline)).foregroundStyle(.orange)
+                    .multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .accessibilityIdentifier("journey.timer.saveFailure")
+                    .padding(.top, 54).padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(flow.isConfirming)
+            }
             if flow.isConfirming { dialog }
         }
         .foregroundStyle(.white)
@@ -92,7 +97,7 @@ struct JourneyAbandonBar: View {
                             .overlay(Capsule().strokeBorder(FMDesign.ctaStroke, lineWidth: 1))
                             // 시안의 기본 선택 강조(금색 바깥 테두리).
                             .padding(5.5)
-                            .overlay(Capsule().strokeBorder(Color(hex: 0xD7B378), lineWidth: 2))
+                            .overlay(Capsule().strokeBorder(FMDesign.accentGold, lineWidth: 2))
                             .padding(-5.5)
                             .contentShape(Capsule())
                     }
@@ -101,7 +106,7 @@ struct JourneyAbandonBar: View {
                     Button { flow.confirm(isPaused: isPaused) } label: {
                         Text(JourneyLifecycleText.quitTrip).font(FontCatalog.text(15, relativeTo: .body)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 43)
-                            .background(Color(hex: 0x111111), in: Capsule())
+                            .background(FMDesign.rowFill, in: Capsule())
                             .overlay(Capsule().strokeBorder(FMDesign.ctaStroke, lineWidth: 1))
                             .contentShape(Capsule())
                     }
@@ -111,7 +116,7 @@ struct JourneyAbandonBar: View {
                 .padding(.top, 15)
             }
             .padding(.horizontal, 25).padding(.top, 26).padding(.bottom, 25)
-            .background(RoundedRectangle(cornerRadius: 24).fill(Color(hex: 0x0C0C0C)))
+            .background(RoundedRectangle(cornerRadius: 24).fill(FMDesign.panel))
             .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
             .padding(.horizontal, 22)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)

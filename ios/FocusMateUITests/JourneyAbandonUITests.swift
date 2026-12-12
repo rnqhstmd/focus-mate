@@ -10,7 +10,7 @@ import XCTest
 final class JourneyAbandonUITests: XCTestCase {
     private let timeout: TimeInterval = 5
     private let alertTitle = "여행을 그만둘까요?"
-    private let alertBody = "지금 도달한 정류장에서 다음 여행을 시작할 수 있어요. 완료 기록은 남기지 않습니다."
+    private let alertBody = "지금 도달한 정류장에서 다음 여행을 시작할 수 있어요. 완료 기록은 남지 않아요."
     private let saveFailureText = "저장하지 못했어요. 다시 눌러주세요."
     private let noticeText = "뚝섬역에서 여행을 마쳤어요. 완료 기록은 남기지 않았어요."
 

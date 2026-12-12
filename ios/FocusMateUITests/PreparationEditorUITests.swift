@@ -65,7 +65,9 @@ final class PreparationEditorUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: timeout))
         XCTAssertTrue(h.element("tagEditor.icon.reading").isSelected)
         XCTAssertTrue(h.element("tagEditor.color.sand").isSelected)
-        for invalid in ["   ", "독서", String(repeating: "x", count: 21)] {
+        replaceText(name, in: h.app, with: "   ")
+        XCTAssertFalse(h.element("tagEditor.save").isEnabled)
+        for invalid in ["독서", String(repeating: "x", count: 21)] {
             replaceText(name, in: h.app, with: invalid); tap(h.element("tagEditor.save"), in: h.app)
             XCTAssertTrue(h.element("tagEditor.error").waitForExistence(timeout: timeout), invalid)
             XCTAssertTrue(name.exists, invalid)

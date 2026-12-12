@@ -15,11 +15,11 @@ struct ActiveJourneyCardView: View {
                 Text(content.title).font(FontCatalog.text(21, weight: .bold, relativeTo: .headline))
                     .foregroundStyle(.white)
                 Text(content.task).font(FontCatalog.text(17, weight: .bold))
-                    .foregroundStyle(Color(hex: 0xAAAAAA))
+                    .foregroundStyle(FMDesign.hintText)
                     .padding(.top, 17.5)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(content.busText).font(FontCatalog.text(13, relativeTo: .subheadline))
-                        .foregroundStyle(Color(hex: 0xC1CBC3))
+                        .foregroundStyle(FMDesign.textSoft)
                     Spacer(minLength: 0)
                     if let status = content.statusText {
                         Text(status).font(FontCatalog.text(14, weight: .bold, relativeTo: .subheadline))
@@ -29,7 +29,7 @@ struct ActiveJourneyCardView: View {
                 }
                 .padding(.top, 14)
                 Text(content.routeText).font(FontCatalog.text(12, relativeTo: .caption))
-                    .foregroundStyle(Color(hex: 0xA6B1A8))
+                    .foregroundStyle(FMDesign.textMuted)
                     .padding(.top, 5)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -47,7 +47,7 @@ struct ActiveJourneyCardView: View {
                 .padding(.top, 25)
             }
             if content.showsAlight {
-                // 시안 R34: 도착 카드도 "이전 여정 이어가기 →"를 보인다. 누르면 기존 하차 흐름으로 간다.
+                // 도착 카드의 버튼은 "하차 태그하기 →"이고, 누르면 기존 하차 흐름으로 간다.
                 Button(action: onAlight) {
                     Text(JourneyLifecycleText.alightButton).frame(maxWidth: .infinity)
                 }
@@ -138,7 +138,7 @@ struct NewJourneyDialog: View {
                             .overlay(Capsule().strokeBorder(FMDesign.ctaStroke, lineWidth: 1))
                             // 시안의 기본 선택 강조(금색 바깥 테두리).
                             .padding(5.5)
-                            .overlay(Capsule().strokeBorder(Color(hex: 0xD7B378), lineWidth: 2))
+                            .overlay(Capsule().strokeBorder(FMDesign.accentGold, lineWidth: 2))
                             .padding(-5.5)
                             .contentShape(Capsule())
                     }
@@ -152,7 +152,7 @@ struct NewJourneyDialog: View {
                         Text(JourneyLifecycleText.newJourneyButton).font(FontCatalog.text(15, relativeTo: .body)).foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, minHeight: 43)
-                            .background(Color(hex: 0x111111), in: Capsule())
+                            .background(FMDesign.rowFill, in: Capsule())
                             .overlay(Capsule().strokeBorder(FMDesign.ctaStroke, lineWidth: 1))
                             .contentShape(Capsule())
                     }
@@ -164,7 +164,7 @@ struct NewJourneyDialog: View {
             }
             .padding(.horizontal, 25).padding(.top, 23).padding(.bottom, 25)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 24).fill(Color(hex: 0x0C0C0C)))
+            .background(RoundedRectangle(cornerRadius: 24).fill(FMDesign.panel))
             .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
             .padding(.horizontal, 22)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)

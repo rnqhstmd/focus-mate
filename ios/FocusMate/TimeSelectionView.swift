@@ -39,6 +39,7 @@ struct TimeSelectionView: View {
             .foregroundStyle(FMDesign.primary)
             .onPreferenceChange(TimePanelHeightKey.self) { panelHeight = $0 }
         }
+        .onAppear { model.settleJourneyPlan() }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
     }
@@ -132,7 +133,7 @@ struct TimeSelectionView: View {
     private func routeChip(_ candidate: RouteCandidate) -> some View {
         RouteBadge(kind: candidate.busKind, number: candidate.busNumber, height: 38)
             .padding(6)
-            .background(Color(hex: 0x080808).opacity(0.79), in: RoundedRectangle(cornerRadius: 14))
+            .background(FMDesign.panel.opacity(0.79), in: RoundedRectangle(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.145), lineWidth: 1) }
             .accessibilityHidden(true)
             .accessibilityIdentifier("time.routeChip")
@@ -156,13 +157,33 @@ struct TimeSelectionView: View {
 
     @ViewBuilder private var candidates: some View {
         if model.journeyCandidates.isEmpty {
-            Text("이 시간에 도착하는 버스가 없어요.\n눈금을 움직여 다른 시간을 골라보세요.")
-                .font(FontCatalog.text(13, relativeTo: .subheadline)).foregroundStyle(Color(hex: 0xC5D0C8))
-                .lineSpacing(5)
-                .multilineTextAlignment(.center)
+            VStack(spacing: 10) {
+                Text("이 시간에 도착하는 버스가 없어요.\n눈금을 움직여 다른 시간을 골라보세요.")
+                    .font(FontCatalog.text(13, relativeTo: .subheadline)).foregroundStyle(FMDesign.textSoft)
+                    .lineSpacing(5)
+                    .multilineTextAlignment(.center)
+                if !model.journeyPlan.suggestedMinutes.isEmpty {
+                    HStack(spacing: 8) {
+                        ForEach(model.journeyPlan.suggestedMinutes, id: \.self) { value in
+                            Button { model.setJourneyMinutes(value) } label: {
+                                Text("\(value) min")
+                                    .font(FontCatalog.text(13, weight: .semibold, relativeTo: .subheadline))
+                                    .monospacedDigit()
+                                    .padding(.horizontal, 14).frame(minHeight: 44)
+                                    .background(FMDesign.textStrong.opacity(0.12), in: Capsule())
+                                    .overlay { Capsule().strokeBorder(Color.white.opacity(0.17), lineWidth: 1) }
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("\(value)분으로 바꾸기")
+                            .accessibilityIdentifier("time.suggest.\(value)")
+                        }
+                    }
+                }
+            }
                 .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, minHeight: 83)
-                .background(Color(hex: 0x151B17), in: RoundedRectangle(cornerRadius: 14))
+                .background(FMDesign.fillSubtle, in: RoundedRectangle(cornerRadius: 14))
                 .padding(.horizontal, 21).padding(.top, 15)
         } else if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 10) {
@@ -189,7 +210,7 @@ struct TimeSelectionView: View {
     }
 
     private var minutes: Binding<Int> {
-        Binding(get: { model.journeyPlan.minutes }, set: { model.journeyPlan.setMinutes($0) })
+        Binding(get: { model.journeyPlan.minutes }, set: { model.setJourneyMinutes($0) })
     }
 
     private func candidateButton(_ candidate: RouteCandidate) -> some View {
@@ -208,17 +229,17 @@ struct TimeSelectionView: View {
                     .padding(.top, 9)
                 Text("\(candidate.minutes) min · \(candidate.stops)정류장")
                     .font(FontCatalog.text(11, relativeTo: .caption))
-                    .foregroundStyle(isSelected ? Color(hex: 0x405147) : Color(hex: 0xC2CCC5))
+                    .foregroundStyle(isSelected ? Color(hex: 0x405147) : FMDesign.textSoft)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
             .padding(.leading, 13).padding(.trailing, 13).padding(.top, 15).padding(.bottom, 15)
             .frame(width: large ? nil : 178, alignment: .topLeading)
             .frame(maxWidth: large ? .infinity : nil, minHeight: large ? nil : 140, alignment: .topLeading)
-            .background(isSelected ? Color(hex: 0xF4F6F2) : Color(hex: 0x151B17), in: RoundedRectangle(cornerRadius: 20))
+            .background(isSelected ? FMDesign.textStrong : FMDesign.fillSubtle, in: RoundedRectangle(cornerRadius: 20))
             .overlay {
                 RoundedRectangle(cornerRadius: 20)
-                    .strokeBorder(isSelected ? Color(hex: 0xF4F6F2) : Color.white.opacity(0.17), lineWidth: 1)
+                    .strokeBorder(isSelected ? FMDesign.textStrong : Color.white.opacity(0.17), lineWidth: 1)
             }
             .contentShape(RoundedRectangle(cornerRadius: 20))
         }

@@ -12,7 +12,7 @@ enum Destination: String, Hashable, CaseIterable {
         case .journey: "여행"
         case .preparation: "여행 준비"
         case .records: "기록"
-        case .settings: "설정"
+        case .settings: "앱 정보"
         case .profile: "마이페이지"
         case .alighting: "하차 태그"
         case .alightingSummary: "요약"

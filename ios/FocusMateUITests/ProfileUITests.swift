@@ -48,7 +48,7 @@ final class ProfileUITests: XCTestCase {
         let h = FocusMateUIHarness.launch(seed: "ready")
         _ = openProfile(h)
         XCTAssertEqual(h.element("profile.headline").label, "내 시간에, 내 취향을.")
-        XCTAssertEqual(h.element("profile.subhead").label, "한 장으로 함께하는 나만의 여정")
+        XCTAssertEqual(h.element("profile.subhead").label, "한 장으로 함께하는 나만의 여행")
     }
 
     // 깨짐 명명: 카드 이름·태그라인 문구가 달라지면 실패
@@ -56,14 +56,14 @@ final class ProfileUITests: XCTestCase {
         let h = FocusMateUIHarness.launch(seed: "ready")
         _ = openProfile(h)
         XCTAssertEqual(h.element("profile.cardName").label, "집중동행카드")
-        XCTAssertEqual(h.element("profile.cardTagline").label, "모든 몰입 여정에 함께")
+        XCTAssertEqual(h.element("profile.cardTagline").label, "모든 몰입 여행에 함께")
     }
 
     // 깨짐 명명: 통계 칸 접근성 라벨에 항목 이름이 빠지면 실패
     func testAC4_통계_칸_라벨에_항목_이름이_들어_있다() {
         let h = FocusMateUIHarness.launch(seed: "ready")
         _ = openProfile(h)
-        XCTAssertTrue(h.element("profile.stat.journeys").label.contains("완료한 여정"))
+        XCTAssertTrue(h.element("profile.stat.journeys").label.contains("완료한 여행"))
         XCTAssertTrue(h.element("profile.stat.time").label.contains("함께한 시간"))
     }
 
@@ -118,7 +118,7 @@ final class ProfileUITests: XCTestCase {
     func testAC18_통계_칸_접근성_라벨은_한국어_단위로_읽힌다() {
         let h = FocusMateUIHarness.launch(seed: "profileRecords")
         _ = openProfile(h)
-        XCTAssertEqual(h.element("profile.stat.journeys").label, "완료한 여정, 3회")
+        XCTAssertEqual(h.element("profile.stat.journeys").label, "완료한 여행, 3회")
         XCTAssertEqual(h.element("profile.stat.time").label, "함께한 시간, 1시간 5분")
     }
 
@@ -168,7 +168,7 @@ final class ProfileUITests: XCTestCase {
         XCTAssertTrue(customize.waitForExistence(timeout: timeout))
         XCTAssertTrue(settings.waitForExistence(timeout: timeout))
         XCTAssertEqual(customize.label, "카드 꾸미기")
-        XCTAssertEqual(settings.label, "설정")
+        XCTAssertEqual(settings.label, "앱 정보")
         XCTAssertTrue(customize.isHittable)
         XCTAssertTrue(settings.isHittable)
     }

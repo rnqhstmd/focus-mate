@@ -132,7 +132,7 @@ final class SimulatorLargeTextRecoveryTests: XCTestCase {
         record("candidate 탭 직후")
 
         XCTAssertTrue(proceed.isHittable, "후보 선택 뒤 진행 버튼이 닿지 않음")
-        XCTAssertEqual(proceed.label, "이 여정 준비하기")
+        XCTAssertEqual(proceed.label, "이 여행 준비하기")
         proceed.tap()
         let preparationExists = h.element("screen.preparation").waitForExistence(timeout: timeout)
         record("preparation assertion 전")
@@ -155,7 +155,7 @@ final class SimulatorLargeTextRecoveryTests: XCTestCase {
         XCTAssertTrue(h.element("screen.cardEntry").waitForExistence(timeout: timeout))
         XCTAssertEqual(try h.diagnostic("test.dynamicTypeSize"), "accessibility5")
 
-        let hint = h.app.staticTexts["한 번 발급받아, 모든 몰입 여정에 사용해요."]
+        let hint = h.app.staticTexts["한 번 발급받아, 모든 몰입 여행에 사용해요."]
         let issue = h.app.buttons["집중동행카드 발급받기"]
         XCTAssertTrue(hint.waitForExistence(timeout: timeout))
         XCTAssertTrue(issue.waitForExistence(timeout: timeout))

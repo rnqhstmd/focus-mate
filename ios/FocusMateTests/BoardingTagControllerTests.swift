@@ -5,7 +5,7 @@ import XCTest
 
 @MainActor
 final class BoardingTagControllerTests: XCTestCase {
-    private static let success = "집중동행카드 인식됨, 승차했습니다"
+    private static let success = "집중동행카드 인식됨, 승차했어요"
     private static let failure = "승차 정보를 저장하지 못했어요. 카드를 다시 대주세요."
 
     /// onFinished 호출 시점의 phase 를 담는 상자.

@@ -85,7 +85,7 @@ struct MainHomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 Text(greeting(at: context.date)).font(FontCatalog.text(15, relativeTo: .subheadline))
-                    .foregroundStyle(Color(hex: 0xE1E5E8))
+                    .foregroundStyle(FMDesign.textBright)
             }
             // 시안 R01: 줄마다 검정 53% 받침, 흰 28pt Bold.
             VStack(alignment: .leading, spacing: -9) {
@@ -103,19 +103,28 @@ struct MainHomeView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(welcomeLines.joined(separator: " "))
             .accessibilityAddTraits(.isHeader)
+            if isIdle, let line = model.todayRecordLine {
+                Text(line).font(FontCatalog.text(13, relativeTo: .footnote))
+                    .foregroundStyle(FMDesign.textBright)
+                    .shadow(color: .black.opacity(0.75), radius: 4, y: 1)
+                    .accessibilityIdentifier("main.todaySummary")
+            }
         }
         .padding(.top, 25)
     }
 
-    static let welcomeLines = ["오늘은 어디에서", "출발해볼까요?"]
+    /// 현재 정류장을 모를 때만 쓰는 기본 문구. 출발지는 고정이라 질문하지 않는다.
+    static let welcomeLines = ["오늘도,", "잠깐 나에게 집중해요."]
 
     /// 시안 R18(하차 후 홈)·R34(도착 여정): "{정류장}에서, / 오늘은 조금 느긋하게."
-    /// 마친 여행 기록이 있거나 도착 여정이 있을 때 쓴다. 처음 쓰는 메인(R01)은 기본 문구다.
+    /// 마친 여행 기록이 있거나 도착 여정이 있을 때 쓴다. 처음 쓰는 메인(R01)은 "{정류장}에서, / 잠깐 나에게 집중해요."다.
     /// 시안 R31(멈춘 여정): "{정류장}에서, / 잠깐, 나에게 집중해요."
     private var welcomeLines: [String] {
         if isActive, !isArrived, let name = model.snapshot?.currentStation?.name { return ["\(name)에서,", "잠깐, 나에게 집중해요."] }
-        guard let name = model.snapshot?.currentStation?.name,
-              isArrived || (isIdle && !(model.snapshot?.records.items.isEmpty ?? true)) else { return Self.welcomeLines }
+        guard let name = model.snapshot?.currentStation?.name else { return Self.welcomeLines }
+        guard isArrived || (isIdle && !(model.snapshot?.records.items.isEmpty ?? true)) else {
+            return ["\(name)에서,", "잠깐 나에게 집중해요."]
+        }
         return ["\(name)에서,", "오늘은 조금 느긋하게."]
     }
 
@@ -130,7 +139,7 @@ struct MainHomeView: View {
 
     private var station: some View {
         VStack(spacing: 3) {
-            Text("현재 위치").font(FontCatalog.text(10, relativeTo: .caption2)).foregroundStyle(FMDesign.tertiaryText)
+            Text("지금 정류장").font(FontCatalog.text(10, relativeTo: .caption2)).foregroundStyle(FMDesign.tertiaryText)
                 .shadow(color: .black.opacity(0.75), radius: 4, y: 1)
                 .accessibilityLabel("현재 정류장")
                 .accessibilityIdentifier("screen.main")

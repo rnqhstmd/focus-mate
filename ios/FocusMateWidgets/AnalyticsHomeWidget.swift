@@ -49,7 +49,7 @@ struct AnalyticsHomeWidgetView: View {
         VStack(alignment: .leading, spacing: 5) {
             Text(stale ? "기준일의 집중" : "오늘의 집중").font(.caption)
             Text(HomeWidgetStyle.minutes(snapshot.analytics.today.minutes)).font(.system(size: typeSize.isAccessibilitySize ? 32 : 27, weight: .semibold)).minimumScaleFactor(0.7).lineLimit(1)
-            Text("완료한 여정 \(snapshot.analytics.today.count)회").font(.caption2).foregroundStyle(HomeWidgetStyle.ink.opacity(0.7))
+            Text("완료한 여행 \(snapshot.analytics.today.count)회").font(.caption2).foregroundStyle(HomeWidgetStyle.ink.opacity(0.7))
             Spacer(minLength: 2)
             Text("\(stale ? "해당 주" : "이번 주") \(HomeWidgetStyle.minutes(snapshot.analytics.weekMinutes)) · \(snapshot.analytics.weekCount)회")
                 .font(.caption2).fixedSize(horizontal: false, vertical: true)
@@ -61,11 +61,11 @@ struct AnalyticsHomeWidgetView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(stale ? "해당 주" : "이번 주") 집중 · \(snapshot.analytics.weekCount)회").font(.caption).lineLimit(1)
                 Text(HomeWidgetStyle.minutes(snapshot.analytics.weekMinutes)).font(.system(size: 23, weight: .semibold)).minimumScaleFactor(0.7).lineLimit(1)
-                Text("\(stale ? "기준일" : "오늘") \(snapshot.analytics.today.minutes)분 · \(snapshot.analytics.today.count)회").font(.caption2)
+                Text("\(stale ? "기준일" : "오늘") \(ProfileTimeText.display(minutes: snapshot.analytics.today.minutes)) · \(snapshot.analytics.today.count)회").font(.caption2)
                 ForEach(snapshot.analytics.tags, id: \.id) { tag in
                     if let url = WidgetEntryLinks.analytics(state: entry.state, tag: tag) {
                         Link(destination: url) {
-                            HStack(spacing: 4) { Text(tag.name).lineLimit(1); Spacer(minLength: 2); Text("\(tag.minutes)분") }
+                            HStack(spacing: 4) { Text(tag.name).lineLimit(1); Spacer(minLength: 2); Text(ProfileTimeText.display(minutes: tag.minutes)) }
                                 .font(.system(size: 9))
                         }.accessibilityLabel("\(tag.name), \(tag.minutes)분, \(tag.count)회, 해당 주 분석 열기")
                     }

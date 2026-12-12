@@ -82,7 +82,7 @@ struct RecordsAnalyticsView: View {
 
     /// 시안 R23: 한 줄에 "주간 · 월간"(11pt, 선택 칩 #303B34 반경 8 높이 38)과 오른쪽 "‹ 이번 달 ›"(11pt #CBD6CE).
     private func toolbar(_ state: RecordsAnalyticsBrowser) -> some View {
-        let muted = Color(hex: 0xCBD6CE)
+        let muted = FMDesign.textSoft
         return HStack(spacing: 0) {
             periodButton("주간", kind: .week, state: state)
             periodButton("월간", kind: .month, state: state)
@@ -114,7 +114,7 @@ struct RecordsAnalyticsView: View {
         return Button { editBrowser { try $0.setKind(kind, calendar: calendar) } } label: {
             Text(title)
                 .font(FontCatalog.text(11, relativeTo: .caption))
-                .foregroundStyle(selected ? Color.white : Color(hex: 0xCBD6CE))
+                .foregroundStyle(selected ? Color.white : FMDesign.textSoft)
                 .padding(.horizontal, 6).frame(minHeight: 38)
                 .background(selected ? Color(hex: 0x303B34) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
                 .frame(minHeight: 44)
@@ -143,7 +143,7 @@ struct RecordsAnalyticsView: View {
                             Capsule().fill(color(tag.color)).frame(width: 6, height: 20).padding(.top, 6).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(tag.name).font(FontCatalog.text(12, relativeTo: .subheadline))
-                                    .foregroundStyle(tag.id == .remainder ? FMDesign.secondaryText : Color(hex: 0xE8EEE9))
+                                    .foregroundStyle(tag.id == .remainder ? FMDesign.secondaryText : FMDesign.textBright)
                                 Text("\(ProfileTimeText.display(minutes: tag.minutes)) · \(Int((tag.share * 100).rounded()))%")
                                     .font(FontCatalog.text(10, relativeTo: .caption)).foregroundStyle(FMDesign.secondaryText)
                             }
@@ -180,7 +180,7 @@ struct RecordsAnalyticsView: View {
         let computation = value.computation
         let report = computation.report
         Text(comparisonText(report.comparison, kind: browser?.period.kind ?? .month))
-            .font(FontCatalog.text(11, relativeTo: .footnote)).foregroundStyle(Color(hex: 0xC3CDC6))
+            .font(FontCatalog.text(11, relativeTo: .footnote)).foregroundStyle(FMDesign.textSoft)
             .padding(.top, 14)
         if !report.tags.isEmpty {
             // 태그로 활동 거르기(시안에는 없음). 거르기 기능을 지우지 않으려고 작게 남긴다.
@@ -280,7 +280,7 @@ struct RecordsAnalyticsView: View {
         }
     }
 
-    /// 시안 R23: 선 중심 지름 128, 두께 19, 바탕 고리 #27332B, 조각 사이 어두운 틈, 가운데 "16h 35m" 20 Bold + "합계" 11pt.
+    /// 시안 R23: 선 중심 지름 128, 두께 19, 바탕 고리 #27332B, 조각 사이 어두운 틈, 가운데 "16 h 35 min" 20 Bold + "합계" 11pt.
     private func donut(_ report: RecordsAnalyticsReport) -> some View {
         let gap = report.topTags.count > 1 ? 0.006 : 0
         return ZStack {
@@ -291,7 +291,7 @@ struct RecordsAnalyticsView: View {
                 Circle().trim(from: start + gap, to: max(start + gap, end - gap)).stroke(color(tag.color), lineWidth: 19).rotationEffect(.degrees(-90))
             }
             VStack(spacing: 3) {
-                Text(ProfileTimeText.compact(minutes: report.totals.minutes)).font(FontCatalog.text(20, weight: .bold, relativeTo: .headline))
+                Text(ProfileTimeText.display(minutes: report.totals.minutes)).font(FontCatalog.text(20, weight: .bold, relativeTo: .headline))
                     .minimumScaleFactor(0.6).lineLimit(1)
                 Text("합계").font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(FMDesign.secondaryText)
             }
@@ -326,8 +326,8 @@ struct RecordsAnalyticsView: View {
 
     private func metricRow(_ name: String, minutes: Int, count: Int) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline) { Text(name); Spacer(minLength: 12); Text("\(minutes)분 · \(count)회").foregroundStyle(FMDesign.secondaryText) }
-            VStack(alignment: .leading, spacing: 3) { Text(name); Text("\(minutes)분 · \(count)회").foregroundStyle(FMDesign.secondaryText) }
+            HStack(alignment: .firstTextBaseline) { Text(name); Spacer(minLength: 12); Text("\(ProfileTimeText.display(minutes: minutes)) · \(count)회").foregroundStyle(FMDesign.secondaryText) }
+            VStack(alignment: .leading, spacing: 3) { Text(name); Text("\(ProfileTimeText.display(minutes: minutes)) · \(count)회").foregroundStyle(FMDesign.secondaryText) }
         }.font(FontCatalog.text(13, relativeTo: .subheadline)).accessibilityElement(children: .ignore).accessibilityLabel("\(name), \(minutes)분, \(count)회")
     }
 
@@ -335,7 +335,7 @@ struct RecordsAnalyticsView: View {
         Button { onOpenRecord(record.id) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Text(memo ? record.memo : record.task).font(FontCatalog.text(13, relativeTo: .subheadline)).multilineTextAlignment(.leading)
-                Text("\(record.tag) · \(record.minutes)분 · \(record.date)").font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(FMDesign.secondaryText)
+                Text("\(record.tag) · \(ProfileTimeText.display(minutes: record.minutes)) · \(record.date)").font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(FMDesign.secondaryText)
             }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
                 .padding(.vertical, 13)

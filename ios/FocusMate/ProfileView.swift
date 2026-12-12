@@ -3,12 +3,14 @@ import SwiftUI
 /// 마이페이지 문구(시안 EPnQQ). 카드 이름은 PassIdentity, 행 이름은 목적지 제목을 단일 출처로 쓴다.
 enum ProfileCopy {
     static let headline = "내 시간에, 내 취향을."
-    static let subhead = "한 장으로 함께하는 나만의 여정"
-    static let cardTagline = "모든 몰입 여정에 함께"
-    static let journeysLabel = "완료한 여정"
+    static let subhead = "한 장으로 함께하는 나만의 여행"
+    static let cardTagline = "모든 몰입 여행에 함께"
+    static let journeysLabel = "완료한 여행"
     static let timeLabel = "함께한 시간"
     static let statsError = "기록을 불러오지 못했어요"
     static let unavailableValue = "-"
+    /// "설정" 행과 그 화면의 제목. 실제 설정 기능이 없어 앱 정보로 부른다.
+    static let appInfoTitle = "앱 정보"
 }
 
 /// 통계 표시 값. 화면은 시안의 숫자·"min/h", VoiceOver는 "N회"·"분/시간"으로 읽는다.
@@ -41,7 +43,7 @@ struct ProfileStatsDisplay: Equatable {
 private enum ProfileLayout {
     static let background = Color(hex: 0x0D0F10)
     static let horizontal: CGFloat = 24
-    static let subtleText = Color(hex: 0xAEB5BB)
+    static let subtleText = FMDesign.textCoolMuted
     static let divider = Color(hex: 0x2C3134)
 }
 
@@ -66,15 +68,15 @@ struct ProfileView: View {
                     .padding(.top, 32).accessibilityIdentifier("profile.card")
                 Text(PassIdentity.displayName).font(FontCatalog.text(17, weight: .bold, relativeTo: .title3))
                     .padding(.top, 12.5).accessibilityIdentifier("profile.cardName")
-                Text(ProfileCopy.cardTagline).font(FontCatalog.text(12, relativeTo: .subheadline)).foregroundStyle(Color(hex: 0xAFB7BD))
+                Text(ProfileCopy.cardTagline).font(FontCatalog.text(12, relativeTo: .subheadline)).foregroundStyle(FMDesign.textCoolMuted)
                     .padding(.top, 0.5).accessibilityIdentifier("profile.cardTagline")
+                statsSection(stats)
                 divider.padding(.top, 27)
                 ProfileMenuRow(systemImage: "pencil", title: "카드 꾸미기",
                                identifier: "profile.customize", action: onCustomize)
-                statsSection(stats).padding(.top, 7.5)
-                divider.padding(.top, 33.5)
-                // 시안에는 '데이터 출처' 줄이 없다. 공공데이터 출처 표기는 설정 안(settings.dataSource)에서 연다.
-                ProfileMenuRow(systemImage: "slider.horizontal.3", title: Destination.settings.title,
+                divider
+                // 시안에는 '데이터 출처' 줄이 없다. 공공데이터 출처 표기는 앱 정보 안(settings.dataSource)에서 연다.
+                ProfileMenuRow(systemImage: "slider.horizontal.3", title: ProfileCopy.appInfoTitle,
                                identifier: "profile.settings") { model.openFromProfile(.settings) }
             }
             .padding(.horizontal, ProfileLayout.horizontal)
@@ -109,7 +111,7 @@ struct ProfileView: View {
         HStack(spacing: 13.5) {
             Button { model.goBack() } label: {
                 Image(systemName: "chevron.left").font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(Color(hex: 0xF4F4F4))
+                    .foregroundStyle(FMDesign.textStrong)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -141,7 +143,7 @@ struct ProfileView: View {
                     .accessibilityIdentifier("profile.statsError")
             }
         }
-        .padding(.top, 20)
+        .padding(.top, 24)
     }
 }
 
@@ -161,7 +163,7 @@ private struct ProfileMenuRow: View {
                     .foregroundStyle(Color(hex: 0x9DA5AB)).accessibilityHidden(true)
                     .padding(.trailing, 6)
             }
-            .foregroundStyle(Color(hex: 0xF3F3F3))
+            .foregroundStyle(FMDesign.textStrong)
             .padding(.vertical, 20)
             .frame(minHeight: 44)
             .contentShape(Rectangle())

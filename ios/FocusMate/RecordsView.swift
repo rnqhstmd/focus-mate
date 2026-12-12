@@ -42,9 +42,8 @@ struct RecordsView: View {
                     .padding(.top, 13)
                 yearBar.padding(.top, 23)
                 Text(RecordsCalendar.summary(year: browser.year, records: records, today: browser.today).text)
-                    .font(FontCatalog.text(12, relativeTo: .caption)).foregroundStyle(Color(hex: 0xC3CDC6)).accessibilityIdentifier("records.summary")
+                    .font(FontCatalog.text(12, relativeTo: .caption)).foregroundStyle(FMDesign.textSoft).accessibilityIdentifier("records.summary")
                     .padding(.top, 15)
-                yearChips.padding(.top, 16)
                 heatmap.padding(.top, 22)
                 legend.padding(.top, 8)
                 Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1).padding(.top, 28)
@@ -104,55 +103,45 @@ struct RecordsView: View {
     }
 
     /// 시안 R19: 왼쪽 "2026년의 여행" 18 Bold, 오른쪽 "‹ 올해 ›"(갈매기 흰색, "올해" 11pt #D2DDD6).
+    /// 접근성 글자 크기에서는 제목이 잘리지 않도록 화살표를 제목 아래 줄로 내린다.
     private var yearBar: some View {
-        HStack(spacing: 0) {
-            Text("\(String(browser.year))년의 여행").font(FontCatalog.text(18, weight: .bold, relativeTo: .title3))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            Button { browser.moveYear(by: -1, records: records) } label: {
-                Image(systemName: "chevron.left").font(.system(size: 13, weight: .regular)).frame(minWidth: 44, minHeight: 44)
+        let title = Text("\(String(browser.year))년의 여행").font(FontCatalog.text(18, weight: .bold, relativeTo: .title3))
+            .accessibilityAddTraits(.isHeader)
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    title.fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 0) { yearControls; Spacer(minLength: 0) }.padding(.leading, -10)
+                }
+            } else {
+                HStack(spacing: 0) {
+                    title
+                    Spacer(minLength: 8)
+                    yearControls
+                }
+                .padding(.trailing, -10)
+                .frame(height: 26)
             }
-            .disabled(!browser.canGoPreviousYear)
-            .accessibilityLabel("이전 연도").accessibilityIdentifier("records.year.previous")
-            Button { browser.selectYear(browser.today.year, records: records) } label: {
-                Text("올해").font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(Color(hex: 0xD2DDD6))
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .accessibilityIdentifier("records.year.current")
-            Button { browser.moveYear(by: 1, records: records) } label: {
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .regular)).frame(minWidth: 44, minHeight: 44)
-            }
-            .disabled(!browser.canGoNextYear)
-            .accessibilityLabel("다음 연도").accessibilityIdentifier("records.year.next")
         }
         .buttonStyle(.plain)
-        .padding(.trailing, -10)
-        .frame(height: 26)
     }
 
-    /// 시안 R19 연도 칩: 64x44, 선택 #F3F6F3 반경 8 + 12pt #0A0A0A, 비선택 12pt #C5CDC7.
-    private var yearChips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                ForEach(RecordsCalendar.yearOptions(records: records, today: browser.today, selectedYear: browser.year),
-                        id: \.self) { year in
-                    let selected = year == browser.year
-                    Button { browser.selectYear(year, records: records) } label: {
-                        Text(String(year)).font(FontCatalog.text(12, relativeTo: .caption))
-                            .foregroundStyle(selected ? FMDesign.panel : Color(hex: 0xC5CDC7))
-                            .padding(.horizontal, 8)
-                            .frame(minWidth: 64, minHeight: 44)
-                            .background(selected ? Color(hex: 0xF3F6F3) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(String(year))년")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .accessibilityIdentifier("records.year.\(year)")
-                }
-            }
+    @ViewBuilder private var yearControls: some View {
+        Button { browser.moveYear(by: -1, records: records) } label: {
+            Image(systemName: "chevron.left").font(.system(size: 13, weight: .regular)).frame(minWidth: 44, minHeight: 44)
         }
-        .scrollIndicators(.hidden)
+        .disabled(!browser.canGoPreviousYear)
+        .accessibilityLabel("이전 연도").accessibilityIdentifier("records.year.previous")
+        Button { browser.selectYear(browser.today.year, records: records) } label: {
+            Text("올해").font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(Color(hex: 0xD2DDD6))
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .accessibilityIdentifier("records.year.current")
+        Button { browser.moveYear(by: 1, records: records) } label: {
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .regular)).frame(minWidth: 44, minHeight: 44)
+        }
+        .disabled(!browser.canGoNextYear)
+        .accessibilityLabel("다음 연도").accessibilityIdentifier("records.year.next")
     }
 
     /// 시안 R19 잔디 상자: 332x85 #0B100D, 흰 15% 테두리, 반경 6. 월 라벨은 상자 안 위, 칸 4pt·간격 1.5.
@@ -163,7 +152,7 @@ struct RecordsView: View {
         let weeks = (cells.count + blanks + 6) / 7
         let large = typeSize.isAccessibilitySize
         let gap: CGFloat = large ? 3 : 1.5
-        let labelColor = Color(hex: 0xBFC8C1)
+        let labelColor = FMDesign.secondaryText
         return GeometryReader { geometry in
             // 상자 안쪽: 왼쪽 요일 열까지 32, 오른쪽 10.
             let side: CGFloat = large ? 14 : max(2, (geometry.size.width - 42 - CGFloat(weeks - 1) * gap) / CGFloat(weeks))
@@ -252,13 +241,16 @@ struct RecordsView: View {
         let dated = RecordsCalendar.records(on: browser.selectedDay, in: records)
         VStack(alignment: .leading, spacing: 0) {
             // 시안 R19: "10월 12일 월요일" 16 Bold, 오른쪽 "2회 · 1 h 15 min" 11pt #C3CDC6.
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
                 Text("\(browser.selectedDay.month)월 \(browser.selectedDay.day)일 \(browser.selectedDay.weekdayName)")
                     .font(FontCatalog.text(16, weight: .bold, relativeTo: .headline))
+                // 잔디 칸이 작아 날짜를 누르기 어려우니 하루씩 옮기는 버튼을 곁에 둔다(조정 동작과 같은 이동).
+                dayStepButton(symbol: "chevron.left", label: "이전 날", id: "records.day.previous", delta: -1)
+                dayStepButton(symbol: "chevron.right", label: "다음 날", id: "records.day.next", delta: 1)
                 Spacer(minLength: 0)
                 if !dated.isEmpty {
                     Text("\(dated.count)회 · \(ProfileTimeText.display(minutes: dated.reduce(0) { $0 + $1.minutes }))")
-                        .font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(Color(hex: 0xC3CDC6))
+                        .font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(FMDesign.textSoft)
                 }
             }
             if let empty = browser.emptyState(records: records) {
@@ -275,6 +267,16 @@ struct RecordsView: View {
                     .padding(.top, 12)
             }
         }
+    }
+
+    private func dayStepButton(symbol: String, label: String, id: String, delta: Int) -> some View {
+        Button { browser.stepDay(by: delta) } label: {
+            Image(systemName: symbol).font(.system(size: 13, weight: .regular)).frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!browser.canStepDay(by: delta))
+        .accessibilityLabel(label).accessibilityIdentifier(id)
     }
 
     /// 시안 R19 기록 줄: 할 일 16 Bold → "출발 → 도착" 11pt #BFC6C1 → "태그 · 25 min · 버스" 11pt 태그 색.

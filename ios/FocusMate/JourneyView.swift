@@ -85,10 +85,13 @@ private struct JourneyScreen: View {
             else if let timer {
                 // 도착하면 타이머·지도 내용은 비우고 도착 안내를 덮는다(BR-7). 타이머 생명주기는 유지한다.
                 let concealed = arrived && arrival != nil
+                // 여행 중에도 무엇을 하러 탔는지 보이도록 `태그 · 할 일` 한 줄을 넘긴다.
+                let taskLine = model.activeJourney.map { "\($0.tag.name) · \($0.task)" }
                 #if DEBUG
-                JourneyTimerView(controller: timer, map: map, reduceMotion: reduceMotion, concealed: concealed, path: model.path)
+                JourneyTimerView(controller: timer, map: map, reduceMotion: reduceMotion, concealed: concealed,
+                                 taskLine: taskLine, path: model.path)
                 #else
-                JourneyTimerView(controller: timer, map: map, reduceMotion: reduceMotion, concealed: concealed)
+                JourneyTimerView(controller: timer, map: map, reduceMotion: reduceMotion, concealed: concealed, taskLine: taskLine)
                 #endif
                 if concealed, let arrival {
                     ArrivalBriefingView(controller: arrival, model: model, reduceMotion: reduceMotion)

@@ -187,7 +187,7 @@ final class BoardingTagUITests: XCTestCase {
         try waitForPhase("held", h)
         XCTAssertEqual(try lcd(h), "집중동행카드")
         let spoken = try announcements(h)
-        let count = spoken.components(separatedBy: "집중동행카드 인식됨, 승차했습니다").count - 1
+        let count = spoken.components(separatedBy: "집중동행카드 인식됨, 승차했어요").count - 1
         XCTAssertEqual(count, 1, spoken)
         XCTAssertNotNil(try activeJourney(h))
     }

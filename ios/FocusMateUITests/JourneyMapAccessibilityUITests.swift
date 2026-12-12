@@ -104,15 +104,15 @@ final class JourneyMapAccessibilityUITests: XCTestCase {
 
     // MARK: AC-33
 
-    // 깨짐: 지도 낭독 값에 다음·도착 정류장이 없거나 개별 정류장 마커가 낭독 요소로 노출된다.
+    // 깨짐: 지도 낭독 값에 도착 정류장이 없거나 개별 정류장 마커가 낭독 요소로 노출된다.
+    // 다음 정류장은 R14 정류장 패널이 맡는다(#28에서 지도 값은 도착 정류장만 읽도록 바뀜).
     func testAC33_지도는_하나의_요소로_낭독되고_정류장_마커는_개별_노출되지_않는다() {
         let h = running()
         let map = h.element("journey.map")
         XCTAssertTrue(map.waitForExistence(timeout: timeout))
         XCTAssertEqual(map.label, "가상 코스 지도")
         let value = map.value as? String ?? ""
-        XCTAssertTrue(value.contains("성동구민체육센터"), value)
-        XCTAssertTrue(value.contains("성수사거리"), value)
+        XCTAssertEqual(value, "도착 정류장 성수사거리")
 
         let children = map.descendants(matching: .any).allElementsBoundByIndex
         let leaked = children.map(\.label).filter { stopNames.contains($0) }
@@ -202,7 +202,7 @@ final class JourneyMapAccessibilityUITests: XCTestCase {
 
     // MARK: AC-38
 
-    // 깨짐: 큰 글자에서 저장 경고가 재개 버튼·현재 정류장으로·지표를 가리거나 재개가 44pt 미만이다.
+    // 깨짐: 큰 글자에서 저장 경고가 재개 버튼·지표를 가리거나 재개가 44pt 미만이다.
     func testAC38_큰_글자와_저장_경고가_함께여도_재개와_지표가_가려지지_않는다() throws {
         let h = running(extra: largeText)
         h.failNextSave { h.advance(10) }
@@ -214,8 +214,8 @@ final class JourneyMapAccessibilityUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(resume.frame.width, 44)
         XCTAssertGreaterThanOrEqual(resume.frame.height, 44)
 
-        // 저장 실패로 일시정지되면 시안 R15대로 따라가기·테마 대신 "현재 정류장으로"가 보인다.
-        for id in ["journey.timer.resume", "journey.recenter",
+        // 저장 실패로 일시정지되면 재개 버튼과 지표가 경고에 가리지 않아야 한다.
+        for id in ["journey.timer.resume",
                    "journey.timer.remaining", "journey.timer.stops", "journey.timer.distance"] {
             XCTAssertFalse(warning.frame.intersects(h.frame(id)), "저장 경고가 \(id)와 겹침")
         }

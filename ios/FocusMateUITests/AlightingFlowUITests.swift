@@ -123,6 +123,9 @@ final class AlightingFlowUITests: XCTestCase {
         XCTAssertTrue(hint.waitForExistence(timeout: timeout), "터치 뒤 안내가 없음")
         // 시안 R28: 하차 화면은 안내 문구를 늘 보인다.
         XCTAssertTrue(hint.label.contains("카드를 위의 단말기로 올려주세요"), hint.label)
+        // 끌기가 의도된 동작이라 화면에 탭 대체 버튼이 없다.
+        XCTAssertFalse(h.element("alighting.tapToTag").exists)
+        XCTAssertFalse(h.app.buttons["눌러서 태그하기"].exists)
         XCTAssertEqual(try h.writeAttempts(), before)
         XCTAssertTrue(h.element("alighting.tag").exists)
         XCTAssertFalse(h.element("screen.alightingSummary").exists)

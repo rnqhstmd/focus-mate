@@ -36,7 +36,8 @@ final class TimeSelectionUITests: XCTestCase {
         XCTAssertEqual(try value("time.minutesLabel", in: app), "61")
     }
 
-    func testEntryShowsDefault25MinutesWithSingleUnselectedCandidateAndDisabledProceed() throws {
+    // 후보가 1개면 미리 선택돼 바로 진행할 수 있다(D-05, 2026-12-12).
+    func testEntryShowsDefault25MinutesWithSingleCandidateAutoSelectedAndProceedEnabled() throws {
         let app = try openTimeScreen()
 
         XCTAssertEqual(try value("time.minutesLabel", in: app), "25")
@@ -45,10 +46,10 @@ final class TimeSelectionUITests: XCTestCase {
         let candidate = element("time.candidate.2014", in: app)
         XCTAssertTrue(candidate.waitForExistence(timeout: timeout))
         XCTAssertEqual(candidate.label, "지선 2014번, 서울숲 입구, 25분, 5정류장")
-        XCTAssertFalse(candidate.isSelected)
+        XCTAssertTrue(candidate.isSelected)
         let proceed = element("time.proceed", in: app)
-        XCTAssertEqual(proceed.label, needsSelection)
-        XCTAssertFalse(proceed.isEnabled)
+        XCTAssertEqual(proceed.label, ready)
+        XCTAssertTrue(proceed.isEnabled)
     }
 
     func testSixtyToOneTwentyMinutesShowsAllThreeCandidates() throws {

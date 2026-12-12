@@ -25,8 +25,8 @@ final class ProfileUITests: XCTestCase {
         _ = openProfile(h)
         let ids = [
             "screen.profile", "profile.headline", "profile.subhead", "profile.card",
-            "profile.cardName", "profile.cardTagline", "profile.customize",
-            "profile.stat.journeys", "profile.stat.time", "profile.settings"
+            "profile.cardName", "profile.cardTagline",
+            "profile.stat.journeys", "profile.stat.time", "profile.customize", "profile.settings"
         ]
         var frames: [(String, CGFloat, CGFloat)] = []
         for id in ids {

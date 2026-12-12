@@ -359,18 +359,7 @@ struct CardTagScreen: View {
                 Text(CardTagKind.pushHint).font(FontCatalog.fixed(12)).foregroundStyle(Self.hintColor)
                     .accessibilityIdentifier("\(prefix).tapHint")
             }
-            if kind == .alighting {
-                // 끌기 대신 바로 태그하는 대체 경로(R28 "눌러서 태그하기"). 카드 낭독 동작과 같은 활성화다.
-                Button { controller.activate(reduceMotion: reduceMotion) } label: {
-                    Text("눌러서 태그하기").font(FontCatalog.fixed(11)).underline()
-                        .foregroundStyle(Color(hex: 0x94A098))
-                        .frame(minWidth: 88, minHeight: 36).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(controller.isRecognized)
-                .padding(.top, 14)
-                .accessibilityIdentifier("\(prefix).tapToTag")
-            }
+            // 끌기는 의도된 몰입 동작이라 화면에 탭 대체 버튼을 두지 않는다. 화면 낭독기는 카드 낭독 동작으로 활성화한다.
         }
         .multilineTextAlignment(.center)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)

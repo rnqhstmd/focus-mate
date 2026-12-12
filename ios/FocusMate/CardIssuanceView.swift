@@ -2,10 +2,10 @@ import SwiftUI
 
 enum CardIssuanceCopy {
     static let readyTitle = "집중동행카드를 발급받아볼까요?"
-    static let readyBody = "독서도, 작업도, 잠깐의 쉼도. 한 장의 카드로 나만의 여정을 시작해요."
-    static let readyHint = "한 번 발급받아, 모든 몰입 여정에 사용해요."
+    static let readyBody = "독서도, 작업도, 잠깐의 쉼도. 한 장의 카드로 나만의 여행을 시작해요."
+    static let readyHint = "한 번 발급받아, 모든 몰입 여행에 사용해요."
     static let issuedTitle = "카드가 발급됐어요. 이제, 어디에서 출발할까요?"
-    static let issuedBody = "오늘부터, 나만의 시간으로. 이 카드가 매 여정에 함께해요."
+    static let issuedBody = "오늘부터, 나만의 시간으로. 이 카드가 매 여행에 함께해요."
     static let issuedHint = "발급받은 카드는 승차할 때와 하차할 때 사용해요."
     static let issueButton = "집중동행카드 발급받기"
     static let issuingButton = "카드를 발급하고 있어요"
@@ -48,9 +48,9 @@ struct CardIssuanceView: View {
                     .accessibilityValue(isIssued ? CardIssuanceCopy.issuedTitle : CardIssuanceCopy.readyTitle)
                     .accessibilityIdentifier("card.title")
                     .padding(.top, Metric.titleTop)
-                Text(showsCard ? "오늘부터, 나만의 시간으로.\n이 카드가 매 여정에 함께해요." : "독서도, 작업도, 잠깐의 쉼도.\n한 장의 카드로 나만의 여정을 시작해요.")
+                Text(showsCard ? "오늘부터, 나만의 시간으로.\n이 카드가 매 여행에 함께해요." : "독서도, 작업도, 잠깐의 쉼도.\n한 장의 카드로 나만의 여행을 시작해요.")
                     .font(FontCatalog.text(14, relativeTo: .subheadline)).lineSpacing(3.7)
-                    .foregroundStyle(Color(hex: 0xC1CDC4))
+                    .foregroundStyle(FMDesign.textSoft)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Metric.bodyTop)
                 cardStage.padding(.top, Metric.slotTop)
@@ -69,7 +69,7 @@ struct CardIssuanceView: View {
                         .accessibilityIdentifier("card.issueError")
                 }
                 Text(showsCard ? CardIssuanceCopy.issuedHint : CardIssuanceCopy.readyHint)
-                    .font(FontCatalog.text(12, relativeTo: .footnote)).foregroundStyle(Color(hex: 0xAAB9AE))
+                    .font(FontCatalog.text(12, relativeTo: .footnote)).foregroundStyle(FMDesign.textMuted)
                     .multilineTextAlignment(.center)
                 actionButton
             }
@@ -112,10 +112,10 @@ struct CardIssuanceView: View {
                 } else {
                     VStack(spacing: 20) {
                         Image(systemName: "plus.rectangle").font(.system(size: 20, weight: .regular))
-                        Text("당신의 여정이 담길 한 장").font(FontCatalog.text(13, relativeTo: .footnote))
+                        Text("나의 여행이 담길 한 장").font(FontCatalog.text(13, relativeTo: .footnote))
                     }
                     .padding(.top, 6)
-                    .foregroundStyle(Color(hex: 0xA6B7AA))
+                    .foregroundStyle(FMDesign.textMuted)
                     .frame(maxWidth: .infinity, minHeight: 184)
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: 0x6E8274).opacity(0x63 / 255)))
                     .accessibilityHidden(true)

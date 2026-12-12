@@ -10,7 +10,7 @@ final class RouteDataUITests: XCTestCase {
     private let stationRemovedNotice = "저장된 출발 정류장이 서울 버스 데이터에서 사라져 다시 골라 주세요"
     private let replacedNotice = "정류장 데이터가 서울 전체로 바뀌어 출발 정류장을 다시 골라 주세요"
     private let abandonTitle = "여행을 그만둘까요?"
-    private let newJourneyTitle = "새 여정을 시작할까요?"
+    private let newJourneyTitle = "새 여행을 시작할까요?"
 
     override func setUp() {
         super.setUp()
@@ -32,8 +32,8 @@ final class RouteDataUITests: XCTestCase {
 
     private func startNewJourneyAndConfirm(_ h: FocusMateUIHarness) {
         h.tap("open.preparation")
-        XCTAssertTrue(h.alert(titled: newJourneyTitle).waitForExistence(timeout: timeout), "새 여정 alert 없음")
-        let confirm = h.alertButton("main.newJourney.confirm", label: "새 여정 시작")
+        XCTAssertTrue(h.alert(titled: newJourneyTitle).waitForExistence(timeout: timeout), "새 여행 alert 없음")
+        let confirm = h.alertButton("main.newJourney.confirm", label: "새 여행 시작")
         XCTAssertTrue(confirm.waitForExistence(timeout: timeout))
         confirm.tap()
     }

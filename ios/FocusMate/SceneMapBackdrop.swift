@@ -252,7 +252,7 @@ struct SceneMapBackdrop: View {
         VStack(spacing: 3) {
             OriginPin().frame(width: 30, height: 39)
             VStack(spacing: -4) {
-                Text("출발 정류장").font(FontCatalog.fixed(11)).foregroundStyle(Color(hex: 0xE5EAE7))
+                Text("출발 정류장").font(FontCatalog.fixed(11)).foregroundStyle(FMDesign.textBright)
                     .padding(.horizontal, 9).padding(.vertical, 5).background(.black)
                 Text(name).font(FontCatalog.fixed(16, weight: .bold)).foregroundStyle(.white)
                     .padding(.horizontal, 8).padding(.vertical, 4).background(.black)

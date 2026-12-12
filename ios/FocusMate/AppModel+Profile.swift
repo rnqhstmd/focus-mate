@@ -21,7 +21,26 @@ enum ProfileStats: Equatable {
     }
 }
 
+/// 메인 "오늘 N번 · M 집중했어요" 한 줄. 기록이 없으면 nil이다.
+struct TodayRecordSummary: Equatable {
+    let count: Int
+    let minutes: Int
+    var text: String { "오늘 \(count)번 · \(ProfileTimeText.display(minutes: minutes)) 집중했어요" }
+
+    /// 검증 없이 날짜 키만 비교하는 가벼운 집계다. 기록 시간대의 오늘 키를 받는다.
+    static func from(_ records: RecordSection?, today: RecordDay) -> TodayRecordSummary? {
+        let matches = (records?.items ?? []).filter { $0.date == today.key }
+        guard !matches.isEmpty else { return nil }
+        return TodayRecordSummary(count: matches.count, minutes: matches.reduce(0) { $0 + $1.minutes })
+    }
+}
+
 extension AppModel {
+    var todayRecordLine: String? {
+        let today = RecordDay.from(recordClock.now(), timeZone: recordClock.timeZone())
+        return TodayRecordSummary.from(snapshot?.records, today: today)?.text
+    }
+
     var profileStats: ProfileStats { ProfileStats.from(snapshot?.records) }
 
     @discardableResult func openFromProfile(_ item: ProfileMenuItem) -> Bool {

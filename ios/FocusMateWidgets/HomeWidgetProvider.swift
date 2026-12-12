@@ -29,5 +29,5 @@ struct HomeWidgetProvider: TimelineProvider {
 enum HomeWidgetStyle {
     static let charcoal = Color(red: 0.105, green: 0.113, blue: 0.109)
     static let ink = Color(red: 0.94, green: 0.94, blue: 0.91)
-    static func minutes(_ value: Int) -> String { value >= 60 ? "\(value / 60)시간 \(value % 60)분" : "\(value)분" }
+    static func minutes(_ value: Int) -> String { ProfileTimeText.display(minutes: value) }
 }

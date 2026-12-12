@@ -312,10 +312,10 @@ final class JourneyLifecycleModelTests: XCTestCase {
     func testFR3_진행여정이_있으면_시작_버튼_문구는_새_여정_시작이다() throws {
         let model = try makeModel(active: active(elapsed: 90), probe: LifecycleProbe())
 
-        XCTAssertEqual(model.mainStartTitle, "새 여정 시작")
+        XCTAssertEqual(model.mainStartTitle, "새 여행 시작")
     }
 
-    // 깨짐: 없을 때도 "새 여정 시작"이면 실패.
+    // 깨짐: 없을 때도 "새 여행 시작"이면 실패.
     @MainActor
     func testFR3_진행여정이_없으면_시작_버튼_문구는_기존_메인_문구다() throws {
         let model = try makeModel(active: nil, probe: LifecycleProbe())

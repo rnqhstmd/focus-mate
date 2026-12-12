@@ -114,10 +114,10 @@ struct BoardingPassView: View {
     private func routeBadge(_ content: BoardingPassContent) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "bus").font(.system(size: 17, weight: .light)).frame(width: 24, height: 24)
-            Text(content.busKind).font(FontCatalog.text(10, relativeTo: .caption2)).foregroundStyle(FMDesign.tertiaryText)
+            Text(content.busKind).font(FontCatalog.text(10, relativeTo: .caption2))
             Text(content.busNumber).font(FontCatalog.text(20, weight: .bold, relativeTo: .title3)).lineLimit(1)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(FMDesign.routeForeground(kind: content.busKind))
         .padding(.horizontal, 10).frame(minWidth: 120, minHeight: 40)
         .background(FMDesign.routeColor(kind: content.busKind), in: RoundedRectangle(cornerRadius: 14))
         .accessibilityElement(children: .ignore)

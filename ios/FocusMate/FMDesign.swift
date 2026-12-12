@@ -25,6 +25,18 @@ enum FMDesign {
     /// Labels over the journey map (#FFFFFFA3).
     static let overlayLabel = Color.white.opacity(0.64)
 
+    // MARK: Neutral tokens (화면에서 따로 쓰던 비슷한 회색·흰색을 한 값으로 모은다. 원래 값과 RGB 6 이내)
+    static let textStrong = Color(hex: 0xF4F4F4)
+    static let textBright = Color(hex: 0xE3E8E6)
+    static let textSoft = Color(hex: 0xC6D0C9)
+    static let textMuted = Color(hex: 0xA8B3AB)
+    static let textCoolSoft = Color(hex: 0xBDC5CB)
+    static let textCoolMuted = Color(hex: 0xAFB7BD)
+    static let strokeSoft = Color(hex: 0x585F62)
+    static let fillSubtle = Color(hex: 0x151A16)
+    /// 선택·강조 테두리의 모래빛 금색.
+    static let accentGold = Color(hex: 0xD7B378)
+
     // MARK: Controls
     static let ctaStroke = Color(hex: 0x444444)
     /// Disabled white-pill CTA (R04·R05·R07): #303A33 fill, #C6D0C9 label.
@@ -59,6 +71,14 @@ enum FMDesign {
         case "공항": Color(hex: 0x0284C7)
         case "심야": Color(hex: 0x3B4B8F)
         default: routeBranch
+        }
+    }
+
+    /// 노선 색 위의 글자·아이콘 색. 대비(WCAG)가 더 높은 쪽: 밝은 마을·순환·공항은 검정, 나머지는 흰색.
+    static func routeForeground(kind: String) -> Color {
+        switch kind {
+        case "마을", "순환", "공항": Color(hex: 0x0A0A0A)
+        default: .white
         }
     }
 }
@@ -186,8 +206,8 @@ extension View {
     }
 }
 
-/// Route badge: kind-coloured rounded rectangle (height 32) with outline bus icon 18pt, kind 9pt #B5B5BA,
-/// number 17pt Bold white.
+/// Route badge: kind-coloured rounded rectangle (height 32) with outline bus icon 18pt, kind 9pt,
+/// number 17pt Bold; 글자색은 FMDesign.routeForeground.
 struct RouteBadge: View {
     let kind: String
     let number: String
@@ -206,10 +226,10 @@ struct RouteBadge: View {
             Image(systemName: "bus")
                 .font(.system(size: iconSize * 0.78, weight: .light))
                 .frame(width: iconSize, height: iconSize)
-            Text(kind).font(FontCatalog.text(9, relativeTo: .caption2)).foregroundStyle(FMDesign.tertiaryText)
+            Text(kind).font(FontCatalog.text(9, relativeTo: .caption2))
             Text(number).font(FontCatalog.text(17, weight: .bold, relativeTo: .headline)).lineLimit(1)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(FMDesign.routeForeground(kind: kind))
         .padding(.leading, 7).padding(.trailing, 8)
         .frame(minHeight: height)
         .background(FMDesign.routeColor(kind: kind), in: RoundedRectangle(cornerRadius: 8))

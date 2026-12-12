@@ -46,9 +46,7 @@ struct PreparationView: View {
     }
     .ignoresSafeArea(.container, edges: .bottom)
     .background {
-      if showTagEditor {
-        Color.black.ignoresSafeArea()
-      } else if taskEditing {
+      if taskEditing {
         FMDesign.background.ignoresSafeArea()
       } else {
         SceneMapBackdrop(model: model, bottomInset: panelHeight + 20,
@@ -92,20 +90,19 @@ struct PreparationView: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .center, spacing: 12) {
-              Text("무엇을 할까요?").font(FontCatalog.text(22, weight: .bold, relativeTo: .title2))
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("screen.preparation")
-              Spacer(minLength: 0)
               Button {
                 taskEditing = false
                 model.goBack()
               } label: {
-                Image(systemName: "xmark").font(.system(size: 18, weight: .regular))
-                  .frame(width: 22, height: 22)
+                Image(systemName: "chevron.left").font(.system(size: 17, weight: .regular))
                   .frame(width: 44, height: 44).contentShape(Rectangle())
               }
-              .buttonStyle(.plain).padding(.trailing, -11).padding(.vertical, -6)
-              .accessibilityLabel("닫기").accessibilityIdentifier("preparation.close")
+              .buttonStyle(.plain).padding(.leading, -11).padding(.vertical, -6)
+              .accessibilityLabel("뒤로").accessibilityIdentifier("preparation.close")
+              Text("무엇을 할까요?").font(FontCatalog.text(22, weight: .bold, relativeTo: .title2))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("screen.preparation")
+              Spacer(minLength: 0)
             }
             .frame(minHeight: 32)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -137,7 +134,7 @@ struct PreparationView: View {
                 }
                 .font(FontCatalog.text(16, relativeTo: .body))
                 .padding(.horizontal, 16).frame(minHeight: 48)
-                .background(Color(hex: 0x141414), in: RoundedRectangle(cornerRadius: 14))
+                .background(FMDesign.fillSubtle, in: RoundedRectangle(cornerRadius: 14))
                 .overlay(
                   RoundedRectangle(cornerRadius: 14).strokeBorder(
                     tag.color.tint, lineWidth: taskEditing ? 1.5 : 1)
@@ -149,6 +146,13 @@ struct PreparationView: View {
                 .accessibilityLabel("할 일 한 줄")
                 .accessibilityIdentifier("preparation.task")
                 .id("preparation.input")
+            } else {
+              Text("태그를 고르면 할 일을 적을 수 있어요.")
+                .font(FontCatalog.text(14, relativeTo: .subheadline))
+                .foregroundStyle(FMDesign.hintText)
+                .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(FMDesign.ctaStroke, lineWidth: 1))
+                .accessibilityIdentifier("preparation.taskHint")
             }
           }
           .padding(.horizontal, 17).padding(.top, 24)
@@ -235,8 +239,8 @@ struct PreparationView: View {
     } label: {
       Text("승차권 보기").font(FontCatalog.text(16, weight: .semibold, relativeTo: .body))
         .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: rowHeight)
-        .foregroundStyle(model.canConfirmPreparation ? Color(hex: 0x0A0A0A) : Color(hex: 0x888888))
-        .background(model.canConfirmPreparation ? Color.white : Color(hex: 0x252525), in: Capsule())
+        .foregroundStyle(model.canConfirmPreparation ? FMDesign.panel : FMDesign.ctaDisabledText)
+        .background(model.canConfirmPreparation ? Color.white : FMDesign.ctaDisabledFill, in: Capsule())
     }.buttonStyle(.plain).disabled(!model.canConfirmPreparation)
       .accessibilityIdentifier("preparation.confirm")
   }
@@ -309,7 +313,7 @@ private struct VolumeXShape: Shape {
   }
 }
 
-/// 태그 만들기(시안 R09). 순검정 화면 위 떠 있는 시트.
+/// 태그 만들기(시안 R09). 다른 시트처럼 지도 위에 떠 있는 시트.
 @MainActor
 private struct TagEditorView: View {
   @Bindable var model: AppModel
@@ -322,7 +326,7 @@ private struct TagEditorView: View {
   @ScaledMetric(relativeTo: .body) private var fieldHeight = 47.0
 
   var body: some View {
-    FloatingSheet(fill: .black, stroke: .white.opacity(0.19), onClose: onClose) {
+    FloatingSheet(onClose: onClose) {
       VStack(spacing: 0) {
         HStack(alignment: .center) {
           Text("태그 만들기").font(FontCatalog.text(20, weight: .bold, relativeTo: .title3))
@@ -404,6 +408,7 @@ private struct TagEditorView: View {
           Text("태그 저장")
         }
         .buttonStyle(FMPrimaryButtonStyle(size: .compact))
+        .disabled(draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         .accessibilityIdentifier("tagEditor.save")
         .padding(.horizontal, 16).padding(.top, 15).padding(.bottom, 15)
       }
@@ -480,7 +485,7 @@ private struct SoundSelectionView: View {
                   Text(sound.title).font(FontCatalog.text(13, relativeTo: .footnote))
                 }.frame(maxWidth: .infinity, minHeight: cellHeight)
                   .foregroundStyle(.white)
-                  .background(selected ? Color(hex: 0x262626) : Color(hex: 0x141414),
+                  .background(selected ? Color(hex: 0x262626) : FMDesign.fillSubtle,
                               in: RoundedRectangle(cornerRadius: 16))
                   .overlay(
                     RoundedRectangle(cornerRadius: 16).strokeBorder(
@@ -514,7 +519,7 @@ private struct SoundSelectionView: View {
           } label: {
             Text("소리 저장").font(FontCatalog.text(15, weight: .semibold, relativeTo: .body))
               .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 52)
-              .foregroundStyle(Color(hex: 0x0A0A0A)).background(.white, in: Capsule())
+              .foregroundStyle(FMDesign.panel).background(.white, in: Capsule())
           }.buttonStyle(.plain).accessibilityIdentifier("sound.save")
         }
         .padding(.top, 22).padding(.horizontal, 17).padding(.bottom, 28)
@@ -550,7 +555,7 @@ extension PreparationTagColor {
   /// 태그 만들기 색 견본(R09 시안 값). 칩 강조색보다 채도가 낮다.
   fileprivate var swatch: Color {
     switch self {
-    case .sand: Color(hex: 0xD7B378)
+    case .sand: FMDesign.accentGold
     case .blue: Color(hex: 0x82AAF2)
     case .purple: Color(hex: 0xB49CE1)
     case .green: Color(hex: 0x91B9AB)

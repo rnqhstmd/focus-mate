@@ -99,7 +99,7 @@ struct AlightingSummaryView: View {
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     Button { finish() } label: {
-                        Text(draft.isBlank ? "여정 마치기" : "메모 저장하고 마치기")
+                        Text(draft.isBlank ? "여행 마치기" : "메모 저장하고 마치기")
                     }
                     .buttonStyle(FMPrimaryButtonStyle(size: .compact))
                     .accessibilityIdentifier("summary.home")
@@ -167,11 +167,11 @@ struct AlightingSummaryView: View {
                 .frame(maxWidth: .infinity, minHeight: 91, alignment: .topLeading)
                 // 칸의 빈 아래쪽을 눌러도 입력을 시작한다(글자 영역 밖 터치).
                 .background { Color.clear.contentShape(Rectangle()).onTapGesture { memoFocused = true } }
-                .background(Color(hex: 0x151A16), in: RoundedRectangle(cornerRadius: 12))
-                .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(hex: 0x5C655F), lineWidth: 1) }
+                .background(FMDesign.fillSubtle, in: RoundedRectangle(cornerRadius: 12))
+                .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(FMDesign.strokeSoft, lineWidth: 1) }
                 .overlay {
                     if memoFocused {
-                        RoundedRectangle(cornerRadius: 15).strokeBorder(Color(hex: 0xD7B378), lineWidth: 2).padding(-3)
+                        RoundedRectangle(cornerRadius: 15).strokeBorder(FMDesign.accentGold, lineWidth: 2).padding(-3)
                     }
                 }
                 .accessibilityLabel("메모")

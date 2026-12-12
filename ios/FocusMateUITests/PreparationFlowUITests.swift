@@ -151,10 +151,12 @@ final class PreparationFlowUITests: XCTestCase {
         app.buttons["open.preparation"].tap()
         XCTAssertTrue(element("screen.time", in: app).waitForExistence(timeout: timeout))
         XCTAssertEqual(try value("time.minutesLabel", in: app), "25")
+        // 60분 2014 선택은 복원되지 않는다. 25분 후보가 하나뿐이라 그 후보만 새로 자동 선택된다(D-05).
         let selected = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@ AND selected == true", "time.candidate.")
         )
-        XCTAssertEqual(selected.count, 0)
+        XCTAssertEqual(selected.count, 1)
+        XCTAssertTrue(element("time.candidate.2014", in: app).isSelected)
         XCTAssertEqual(try diagnosticValue("test.persistedBytes", in: app), bytesAfterStationSave)
     }
 

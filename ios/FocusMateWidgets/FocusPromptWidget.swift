@@ -9,7 +9,7 @@ struct FocusPromptWidget: Widget {
                 .containerBackground(HomeWidgetStyle.charcoal, for: .widget)
         }
         .configurationDisplayName("다음 집중")
-        .description("지금의 여정을 확인하고 다음 집중을 준비해요.")
+        .description("지금의 여행을 확인하고 다음 집중을 준비해요.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -16,9 +16,9 @@ protocol JourneyAlighting: AnyObject {
 /// 승차·하차 태그의 낭독 문구.
 struct CardTagCopy: Equatable {
     let recognizedAnnouncement, failedAnnouncement: String
-    static let boarding = CardTagCopy(recognizedAnnouncement: "집중동행카드 인식됨, 승차했습니다",
+    static let boarding = CardTagCopy(recognizedAnnouncement: "집중동행카드 인식됨, 승차했어요",
                                       failedAnnouncement: "승차 정보를 저장하지 못했어요. 카드를 다시 대주세요.")
-    static let alighting = CardTagCopy(recognizedAnnouncement: "집중동행카드 인식됨, 하차했습니다",
+    static let alighting = CardTagCopy(recognizedAnnouncement: "집중동행카드 인식됨, 하차했어요",
                                        failedAnnouncement: JourneyTimerDisplay.transitionFailureText)
 }
 

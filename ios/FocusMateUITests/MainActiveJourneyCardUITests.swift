@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class MainActiveJourneyCardUITests: XCTestCase {
     private let timeout: TimeInterval = 5
-    private let tempNotice = "여행 시작하기를 누르면 이 여정은 기록 없이 정리돼요."
+    private let tempNotice = "여행 시작하기를 누르면 이 여행은 기록 없이 정리돼요."
     private let saveFailureText = "저장하지 못했어요. 다시 눌러주세요."
 
     override func setUp() {
@@ -30,7 +30,7 @@ final class MainActiveJourneyCardUITests: XCTestCase {
 
         let card = h.element("main.activeJourney")
         XCTAssertTrue(card.waitForExistence(timeout: timeout))
-        for part in ["잠시 멈춘 여정이 있어요.", "24 min 남음", "지선 2014", "서울숲 입구까지"] {
+        for part in ["잠시 멈춘 여행이 있어요.", "24 min 남음", "지선 2014", "서울숲 입구까지"] {
             XCTAssertTrue(card.label.contains(part), "카드 label에 '\(part)' 없음: \(card.label)")
         }
     }
@@ -40,14 +40,14 @@ final class MainActiveJourneyCardUITests: XCTestCase {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90")
         let resume = h.app.buttons["main.resumeJourney"]
         XCTAssertTrue(resume.waitForExistence(timeout: timeout))
-        XCTAssertEqual(resume.label, "이전 여정 이어가기")
+        XCTAssertEqual(resume.label, "이전 여행 이어가기")
         XCTAssertTrue(resume.isHittable)
     }
 
     // 깨짐: 진행 여정이 있는데 시작 버튼이 여전히 "여행 시작하기"다.
     func testAC1_진행_여정이_있으면_시작_버튼_문구는_새_여정_시작이다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90")
-        XCTAssertEqual(startButton(h).label, "새 여정 시작")
+        XCTAssertEqual(startButton(h).label, "새 여행 시작")
     }
 
     // 깨짐: 옛 임시 안내가 카드와 함께 남는다.
@@ -68,13 +68,13 @@ final class MainActiveJourneyCardUITests: XCTestCase {
         }
     }
 
-    // 깨짐: 이어가기 버튼 낭독 라벨이 화살표를 읽거나 "이전 여정 이어가기"가 아니게 되고, 버튼이 누를 수 없거나 44pt 미만이 된다.
-    // 보이는 문구 "이전 여정 이어가기 →"의 화살표는 XCUITest로 관측 불가(AC-32로 라벨을 덮어씀) — 코드 리뷰·W14 실기기 시각 점검으로 넘긴다.
+    // 깨짐: 이어가기 버튼 낭독 라벨이 화살표를 읽거나 "이전 여행 이어가기"가 아니게 되고, 버튼이 누를 수 없거나 44pt 미만이 된다.
+    // 보이는 문구 "이전 여행 이어가기 →"의 화살표는 XCUITest로 관측 불가(AC-32로 라벨을 덮어씀) — 코드 리뷰·W14 실기기 시각 점검으로 넘긴다.
     func testAC1_이어가기_버튼_낭독_라벨은_화살표가_없고_누를_수_있다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90")
         let resume = h.app.buttons["main.resumeJourney"]
         XCTAssertTrue(resume.waitForExistence(timeout: timeout))
-        XCTAssertEqual(resume.label, "이전 여정 이어가기")
+        XCTAssertEqual(resume.label, "이전 여행 이어가기")
         XCTAssertFalse(resume.label.contains("→"))
         XCTAssertTrue(resume.isHittable)
         XCTAssertGreaterThanOrEqual(resume.frame.height, 44)
@@ -92,19 +92,19 @@ final class MainActiveJourneyCardUITests: XCTestCase {
         XCTAssertTrue(h.app.buttons["open.alighting"].exists)
     }
 
-    // 깨짐: 도착 여정 카드의 하차 버튼 문구가 시안("이전 여정 이어가기")과 다르거나 "새 여정 시작"이 없다(AC-21 시안 우선 변경, R34).
+    // 깨짐: 도착 여정 카드의 하차 버튼 문구가 "하차 태그하기"와 다르거나 "새 여행 시작"이 없다(AC-21 시안 우선 변경, R34).
     func testAC24_도착_여정은_하차_버튼과_새_여정_시작이_있다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifeArrived")
         let alight = h.app.buttons["open.alighting"]
         XCTAssertTrue(alight.waitForExistence(timeout: timeout))
-        XCTAssertEqual(alight.label, "이전 여정 이어가기")
-        XCTAssertEqual(h.app.buttons["open.preparation"].label, "새 여정 시작")
+        XCTAssertEqual(alight.label, "하차 태그하기")
+        XCTAssertEqual(h.app.buttons["open.preparation"].label, "새 여행 시작")
         XCTAssertFalse(h.element("main.resumeJourney").exists)
     }
 
     // MARK: AC-25
 
-    // 깨짐: 손상 여정(분 361)이 카드로 되살아나거나 시작 버튼이 "새 여정 시작"이 된다.
+    // 깨짐: 손상 여정(분 361)이 카드로 되살아나거나 시작 버튼이 "새 여행 시작"이 된다.
     func testAC25_손상_여정은_카드도_새_여정_문구도_없다() throws {
         let h = FocusMateUIHarness.launch(
             seed: "invalidMinutesJourney", extraArguments: FocusMateUIHarness.manualClockArguments
@@ -121,7 +121,7 @@ final class MainActiveJourneyCardUITests: XCTestCase {
             seed: "invalidMinutesJourney", extraArguments: FocusMateUIHarness.manualClockArguments
         )
         XCTAssertTrue(h.element("screen.main").waitForExistence(timeout: timeout))
-        XCTAssertFalse(h.app.staticTexts["이전 여정을 불러오지 못했어요."].exists)
+        XCTAssertFalse(h.app.staticTexts["이전 여행을 불러오지 못했어요."].exists)
         XCTAssertFalse(h.app.staticTexts[tempNotice].exists)
     }
 
@@ -180,7 +180,7 @@ final class MainActiveJourneyCardUITests: XCTestCase {
         XCTAssertEqual(try h.persistedPaused(), true)
     }
 
-    // 깨짐: 실패했는데 "이어갑니다" 낭독이 나간다.
+    // 깨짐: 실패했는데 "이어가요" 낭독이 나간다.
     func testAC35_이어가기_저장_실패에는_이어가기_낭독이_없다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90")
         XCTAssertTrue(h.element("main.activeJourney").waitForExistence(timeout: timeout))
@@ -190,6 +190,6 @@ final class MainActiveJourneyCardUITests: XCTestCase {
         }
         XCTAssertTrue(h.element("main.saveFailure").waitForExistence(timeout: timeout))
 
-        XCTAssertFalse(try h.diagnostic("test.announcements").contains("이전 여정을 남은 시간부터 이어갑니다."))
+        XCTAssertFalse(try h.diagnostic("test.announcements").contains("이전 여행을 남은 시간부터 이어가요."))
     }
 }

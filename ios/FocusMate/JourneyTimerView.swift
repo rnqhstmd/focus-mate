@@ -10,6 +10,8 @@ struct JourneyTimerView: View {
     /// 도착 안내가 덮을 때는 내용을 그리지 않는다 — 숨김 수식어만으로는 아래 "남은 시간 0분"이 낭독에 남는다(BR-7).
     /// 등장 처리(진도·앱 밖 표시 동기화)와 진단은 그대로 둔다.
     var concealed = false
+    /// 이번 여행의 `태그 · 할 일` 한 줄(D-01). 없으면 그리지 않는다.
+    var taskLine: String?
     #if DEBUG
     var path: [Destination] = []
     #endif
@@ -73,11 +75,20 @@ struct JourneyTimerView: View {
                         Text("일시정지됨")
                             .font(FontCatalog.text(18, relativeTo: .title3))
                             .foregroundStyle(Color(hex: 0xBBBBBB))
-                        recenterButton(map).padding(.top, 49).padding(.horizontal, 8)
-                        Color.clear.frame(height: 9)
+                            .padding(.bottom, 24)
                     }
                     bottomInfo(map)
                 }
+                    // 지도 도로명과 겹치지 않도록 수치 묶음 높이를 따라 아래로 짙어지는 면을 깐다(D-10·D-25).
+                    .background(alignment: .bottom) {
+                        LinearGradient(stops: [.init(color: .clear, location: 0),
+                                               .init(color: FMDesign.background.opacity(0.8), location: 0.3),
+                                               .init(color: FMDesign.background.opacity(0.92), location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .padding(.top, -40)
+                            .ignoresSafeArea(.container, edges: .bottom)
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                    }
                     .background(GeometryReader { proxy in
                         Color.clear.preference(key: BottomInfoHeightKey.self, value: proxy.size.height)
                     })
@@ -97,20 +108,6 @@ struct JourneyTimerView: View {
         #if DEBUG
         .overlay(alignment: .bottomTrailing) { mapDiagnostics(map) }
         #endif
-    }
-
-    /// R15 "현재 정류장으로": 일시정지 중 잠긴 따라가기 대신 카메라를 버스(현재 정류장 부근)로 되돌린다.
-    private func recenterButton(_ map: JourneyMapController) -> some View {
-        Button { map.recenter() } label: {
-            Text("현재 정류장으로").font(FontCatalog.text(13, relativeTo: .subheadline)).foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Color(hex: 0x0A0A0A).opacity(0.75), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.38), lineWidth: 1))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-        .accessibilityIdentifier("journey.recenter")
     }
 
     /// 시안 R13: 왼쪽 일시정지·노선 버튼, 오른쪽 따라가기·지도 테마. 일시정지(R15)에는 재개 버튼만 남는다.
@@ -209,7 +206,24 @@ struct JourneyTimerView: View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
         let stacked = dynamicTypeSize.isAccessibilitySize
-        return layout {
+        return VStack(alignment: .leading, spacing: 10) {
+            if let taskLine, !taskLine.isEmpty {
+                Text(taskLine)
+                    .font(FontCatalog.text(14, relativeTo: .footnote))
+                    .foregroundStyle(FMDesign.secondaryText)
+                    .lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("할 일, \(taskLine)")
+                    .accessibilityIdentifier("journey.timer.task")
+            }
+            statsLayout(layout: layout, map: map, stacked: stacked)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func statsLayout(layout: AnyLayout, map: JourneyMapController, stacked: Bool) -> some View {
+        layout {
             remainingColumn.frame(maxWidth: stacked ? nil : .infinity, alignment: .leading)
             stopsColumn(map, alignment: stacked ? .leading : .center)
                 .frame(maxWidth: stacked ? nil : .infinity, alignment: stacked ? .leading : .center)
@@ -217,8 +231,6 @@ struct JourneyTimerView: View {
                 .frame(maxWidth: stacked ? nil : .infinity, alignment: stacked ? .leading : .trailing)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16).padding(.vertical, 14)
-        .environment(\.colorScheme, .dark)
     }
 
     /// 시안 R13: 숫자는 30 Bold 흰색, 단위는 15 Regular 흰 64%.

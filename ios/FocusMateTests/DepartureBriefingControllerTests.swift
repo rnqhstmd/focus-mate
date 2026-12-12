@@ -32,7 +32,7 @@ final class DepartureBriefingControllerTests: XCTestCase {
     // 깨짐: 문장 순서가 바뀌거나 간격이 1700ms 가 아니거나 중간에 시작 버튼이 먼저 켜지면 실패.
     func testAC17_문장이_순서대로_나온_뒤_마지막에만_시작_버튼과_포커스가_생긴다() async {
         let r = rig()
-        XCTAssertEqual(DepartureBriefingController.sentences, ["문을 닫습니다", "자리에 앉아주세요", "버스 출발합니다"])
+        XCTAssertEqual(DepartureBriefingController.sentences, ["문을 닫아요", "자리에 앉아주세요", "버스 출발해요"])
 
         let task = Task { await r.controller.begin(reduceMotion: false) }
         await r.sleeper.untilSuspended(count: 1)

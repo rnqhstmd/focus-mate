@@ -92,9 +92,9 @@ final class WidgetEntryUITests: XCTestCase {
         let id = try XCTUnwrap(try h.memoryActive()?["id"] as? String)
         let bytes = try h.persistedBytes()
         h.relaunch(extraArguments: ["--fm-ui-widget-url", try url("new", items: [URLQueryItem(name: "id", value: id)])])
-        let alert = h.alert(titled: "새 여정을 시작할까요?")
+        let alert = h.alert(titled: "새 여행을 시작할까요?")
         XCTAssertTrue(alert.waitForExistence(timeout: timeout))
-        let confirmExists = h.alertButton("main.newJourney.confirm", label: "새 여정 시작").waitForExistence(timeout: timeout)
+        let confirmExists = h.alertButton("main.newJourney.confirm", label: "새 여행 시작").waitForExistence(timeout: timeout)
         if !confirmExists {
             let tree = XCTAttachment(string: h.app.debugDescription)
             tree.name = "widget-entry-alert-tree"
@@ -103,7 +103,7 @@ final class WidgetEntryUITests: XCTestCase {
         }
         XCTAssertTrue(confirmExists)
         XCTAssertEqual(try h.writeAttempts(), 0)
-        let keep = h.alertButton("main.newJourney.keep", label: "이전 여정 유지하기")
+        let keep = h.alertButton("main.newJourney.keep", label: "이전 여행 유지하기")
         XCTAssertTrue(keep.waitForExistence(timeout: timeout))
         keep.tap()
         XCTAssertTrue(h.waitUntil { !alert.exists })

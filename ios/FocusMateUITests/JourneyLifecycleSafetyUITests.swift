@@ -9,7 +9,7 @@ import XCTest
 final class JourneyLifecycleSafetyUITests: XCTestCase {
     private let timeout: TimeInterval = 5
     private let abandonTitle = "여행을 그만둘까요?"
-    private let newJourneyTitle = "새 여정을 시작할까요?"
+    private let newJourneyTitle = "새 여행을 시작할까요?"
     private let noticeText = "뚝섬역에서 여행을 마쳤어요. 완료 기록은 남기지 않았어요."
     private let maxTextArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
     private let reduceMotionArguments = ["--fm-ui-reduce-motion", "on"]
@@ -44,7 +44,7 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
         let start = h.app.buttons["open.preparation"]
         XCTAssertTrue(start.waitForExistence(timeout: timeout), "open.preparation 없음")
         start.tap()
-        XCTAssertTrue(h.alert(titled: newJourneyTitle).waitForExistence(timeout: timeout), "새 여정 alert 없음")
+        XCTAssertTrue(h.alert(titled: newJourneyTitle).waitForExistence(timeout: timeout), "새 여행 alert 없음")
     }
 
     private func abandonCancel(_ h: FocusMateUIHarness) -> XCUIElement {
@@ -56,11 +56,11 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
     }
 
     private func keepButton(_ h: FocusMateUIHarness) -> XCUIElement {
-        h.alertButton("main.newJourney.keep", label: "이전 여정 유지하기")
+        h.alertButton("main.newJourney.keep", label: "이전 여행 유지하기")
     }
 
     private func confirmNewButton(_ h: FocusMateUIHarness) -> XCUIElement {
-        h.alertButton("main.newJourney.confirm", label: "새 여정 시작")
+        h.alertButton("main.newJourney.confirm", label: "새 여행 시작")
     }
 
     /// 메인은 ScrollView라 아래로 스크롤하며 누를 수 있게 만든다.
@@ -94,7 +94,7 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
         XCTAssertEqual(try h.persistedBytes(), bytesBefore)
     }
 
-    // 깨짐: 백그라운드 복귀가 새 여정 alert를 닫거나, 닫은 뒤 저장이 일어난다.
+    // 깨짐: 백그라운드 복귀가 새 여행 alert를 닫거나, 닫은 뒤 저장이 일어난다.
     func testAC27_새_여정_alert는_백그라운드_왕복_뒤에도_열려_있고_안전_버튼으로_닫아도_저장이_그대로다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90")
         let attemptsBefore = try h.writeAttempts()
@@ -114,7 +114,7 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
 
     // MARK: AC-28 (alert 중 종료·재실행)
 
-    // 깨짐: 새 여정 alert가 열린 채 종료·재실행하면 여정이 사라지거나 경과가 늘거나 정류장이 바뀐다.
+    // 깨짐: 새 여행 alert가 열린 채 종료·재실행하면 여정이 사라지거나 경과가 늘거나 정류장이 바뀐다.
     func testAC28_새_여정_alert가_열린_채_재실행하면_카드와_경과_90과_정류장이_그대로다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90")
         openNewJourneyAlert(h)
@@ -156,7 +156,7 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
         XCTAssertTrue(abandonConfirm(h).exists)
     }
 
-    // 깨짐: 새 여정 alert의 안전 버튼 문구·식별자가 계약과 다르다.
+    // 깨짐: 새 여행 alert의 안전 버튼 문구·식별자가 계약과 다르다.
     func testAC32_새_여정_alert의_안전_버튼은_이전_여정_유지하기다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90")
         openNewJourneyAlert(h)
@@ -174,7 +174,7 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
         XCTAssertEqual(cards.count, 1)
         let resume = h.app.buttons["main.resumeJourney"]
         XCTAssertTrue(resume.exists)
-        XCTAssertEqual(resume.label, "이전 여정 이어가기")
+        XCTAssertEqual(resume.label, "이전 여행 이어가기")
         XCTAssertNotEqual(resume.identifier, cards.firstMatch.identifier)
     }
 
@@ -206,7 +206,7 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
         XCTAssertTrue(abandonConfirm(h).isHittable)
     }
 
-    // 깨짐: 최대 글씨에서 메인의 이어가기·새 여정 시작 버튼에 닿을 수 없다.
+    // 깨짐: 최대 글씨에서 메인의 이어가기·새 여행 시작 버튼에 닿을 수 없다.
     func testAC33_최대_글씨의_메인에서_이어가기와_새_여정_시작에_닿는다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90", extraArguments: maxTextArguments)
         XCTAssertEqual(try h.diagnostic("test.dynamicTypeSize"), "accessibility5")
@@ -215,7 +215,7 @@ final class JourneyLifecycleSafetyUITests: XCTestCase {
         XCTAssertTrue(scrollUntilHittable(h.app.buttons["open.preparation"], in: h), "open.preparation")
     }
 
-    // 깨짐: 최대 글씨에서 새 여정 alert 버튼이 눌리지 않는다.
+    // 깨짐: 최대 글씨에서 새 여행 alert 버튼이 눌리지 않는다.
     func testAC33_최대_글씨의_새_여정_alert_두_버튼을_누를_수_있다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused90", extraArguments: maxTextArguments)
         let start = h.app.buttons["open.preparation"]

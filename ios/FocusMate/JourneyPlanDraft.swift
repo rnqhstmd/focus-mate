@@ -32,9 +32,9 @@ enum ProceedState: Equatable {
         case .routeDataLoading: "정류장 정보를 불러오는 중이에요"
         case .routeDataFailed: "정류장 정보를 불러오지 못했어요. 앱을 다시 실행해 주세요"
         case .originUnavailable: "출발 정류장을 확인할 수 없어요"
-        case .noCandidates: "이 시간의 도착 후보가 없어요"
+        case .noCandidates: "가까운 시간을 골라주세요"
         case .needsSelection: "버스와 도착지를 선택하세요"
-        case .ready: "이 여정 준비하기"
+        case .ready: "이 여행 준비하기"
         }
     }
 
@@ -48,6 +48,9 @@ enum ProceedState: Equatable {
 struct JourneyPlanDraft: Equatable {
     private(set) var minutes: Int = JourneyPlanner.initialMinutes
     private(set) var selectedRouteID: String?
+    /// 후보가 없을 때 가까운 가능 시간. (출발 정류장, 분)마다 한 번만 계산해 둔다.
+    private(set) var suggestedMinutes: [Int] = []
+    private var suggestionKey: [Int]?
 
     /// 범위 안으로 맞춘 값이 실제로 바뀌면 같은 노선이 새 시간에도 후보여도 선택을 해제한다.
     mutating func setMinutes(_ value: Int) {
@@ -61,6 +64,21 @@ struct JourneyPlanDraft: Equatable {
         guard candidates(origin: origin, catalog: catalog).contains(where: { $0.routeID == routeID }) else { return false }
         selectedRouteID = routeID
         return true
+    }
+
+    /// 후보가 정확히 하나이고 선택이 없으면 그것을 고르고, 후보가 없으면 가까운 시간을 계산해 둔다.
+    mutating func settle(origin: RouteOrigin, catalog: RouteCatalog) {
+        let list = candidates(origin: origin, catalog: catalog)
+        if selectedRouteID == nil, list.count == 1 { selectedRouteID = list[0].routeID }
+        guard list.isEmpty else {
+            suggestedMinutes = []
+            suggestionKey = nil
+            return
+        }
+        let key = [origin.stopIndex, minutes]
+        guard suggestionKey != key else { return }
+        suggestionKey = key
+        suggestedMinutes = RouteCandidates.nearestAvailableMinutes(around: minutes, originStop: origin.stopIndex, in: catalog)
     }
 
     func candidates(origin: RouteOrigin, catalog: RouteCatalog) -> [RouteCandidate] {

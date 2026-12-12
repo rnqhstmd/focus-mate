@@ -4,6 +4,12 @@ import Foundation
 struct StationSearchState: Equatable {
     var query: String = ""
     private(set) var selectedID: String?
+    /// 검색어가 비었을 때 고를 수 있는 추천 정류장. 카탈로그마다 한 번만 채운다.
+    private(set) var recommended: [StopSearchOption] = []
+
+    mutating func loadRecommended(in catalog: RouteCatalog) {
+        if recommended.isEmpty { recommended = StationSearch.recommended(in: catalog) }
+    }
 
     func result(in catalog: RouteCatalog) -> StationSearchResult { StationSearch.search(query, in: catalog) }
 
@@ -11,7 +17,7 @@ struct StationSearchState: Equatable {
 
     /// 이미 구한 검색 결과에서 선택을 찾는다. 화면은 그릴 때마다 검색을 한 번만 한다(정류장 1만여 개).
     func selectedOption(from result: StationSearchResult) -> StopSearchOption? {
-        Self.options(of: result).first { $0.id == selectedID }
+        options(of: result).first { $0.id == selectedID }
     }
 
     func confirmationText(in catalog: RouteCatalog) -> String? { selectedOption(in: catalog).map(Self.confirmationText(for:)) }
@@ -24,14 +30,17 @@ struct StationSearchState: Equatable {
     func canConfirm(in catalog: RouteCatalog) -> Bool { selectedOption(in: catalog) != nil }
 
     mutating func select(_ optionID: String, in catalog: RouteCatalog) -> Bool {
-        guard Self.options(of: result(in: catalog)).contains(where: { $0.id == optionID }) else { return false }
+        guard options(of: result(in: catalog)).contains(where: { $0.id == optionID }) else { return false }
         selectedID = optionID
         return true
     }
 
-    private static func options(of result: StationSearchResult) -> [StopSearchOption] {
-        if case let .results(options, _) = result { return options }
-        return []
+    private func options(of result: StationSearchResult) -> [StopSearchOption] {
+        switch result {
+        case .prompt: return recommended
+        case let .results(options, _): return options
+        case .empty: return []
+        }
     }
 }
 

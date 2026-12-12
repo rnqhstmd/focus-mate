@@ -61,13 +61,18 @@ struct InitialStationSearchView: View {
                     .foregroundStyle(.secondary).padding(.horizontal, 18).padding(.top, 8)
                     .accessibilityIdentifier("search.saveFailure")
             }
-            Button(selected.map(StationSearchState.confirmationText(for:)) ?? "출발 정류장을 골라주세요") {
+            Text("다음 여행부터는 내린 정류장에서 출발해요.")
+                .font(FontCatalog.text(12, relativeTo: .caption)).foregroundStyle(FMDesign.hintText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18).padding(.top, 12)
+                .accessibilityIdentifier("search.nextTripNote")
+            Button(selected.map(StationSearchState.confirmationText(for:)) ?? "정류장을 골라주세요") {
                 if let selected { model.confirmInitialStation(selected) }
             }
             .buttonStyle(FMPrimaryButtonStyle(size: .compact)).frame(maxWidth: .infinity)
             .disabled(selected == nil)
             .accessibilityHint("고른 정류장에서 출발해요").accessibilityIdentifier("search.confirm")
-            .padding(.horizontal, 16).padding(.top, 20)
+            .padding(.horizontal, 16).padding(.top, 8)
             // 선택 확인 문장은 버튼 라벨로 보인다. 기존 확인 요소는 낭독·검증용으로만 남긴다.
             .overlay(alignment: .topLeading) {
                 if let selected {
@@ -95,6 +100,9 @@ struct InitialStationSearchView: View {
             }
             .ignoresSafeArea(.container, edges: .bottom)
           }
+        }
+        .task(id: model.routeCatalog != nil) {
+            if let catalog = model.routeCatalog { search.loadRecommended(in: catalog) }
         }
     }
 
@@ -132,7 +140,7 @@ struct InitialStationSearchView: View {
         .background(FMDesign.rowFill, in: RoundedRectangle(cornerRadius: 20))
         .overlay {
             RoundedRectangle(cornerRadius: 20)
-                .strokeBorder(active ? Color(hex: 0xD7B378) : FMDesign.ctaStroke, lineWidth: active ? 1.5 : 1)
+                .strokeBorder(active ? FMDesign.accentGold : FMDesign.ctaStroke, lineWidth: active ? 1.5 : 1)
         }
     }
 
@@ -145,7 +153,11 @@ struct InitialStationSearchView: View {
         case let (.ready(catalog), result?):
             switch result {
             case .prompt:
-                Text("정류장 이름이나 번호를 입력하세요").font(FontCatalog.text(12.5, relativeTo: .subheadline)).foregroundStyle(FMDesign.hintText).accessibilityIdentifier("search.prompt")
+                if !search.recommended.isEmpty {
+                    Text("추천 정류장").font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(FMDesign.hintText)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(search.recommended) { option in resultButton(option, selected: selected, catalog: catalog) }
+                }
             case .empty:
                 Text("결과가 없어요").font(FontCatalog.text(12.5, relativeTo: .subheadline)).foregroundStyle(FMDesign.hintText).accessibilityIdentifier("search.empty")
             case let .results(options, overflow):
@@ -171,8 +183,10 @@ struct InitialStationSearchView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "scope").font(.system(size: 12, weight: .light))
-                    .accessibilityHidden(true)
+                if isSelected {
+                    Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.leading, 13).padding(.trailing, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 67, alignment: .leading)

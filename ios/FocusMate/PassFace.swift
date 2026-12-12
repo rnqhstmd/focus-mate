@@ -45,7 +45,7 @@ struct PassFace: View {
     static let referenceWidth: CGFloat = Layout.wide.referenceWidth
     /// 예전 점지도 에셋 이름. 시안에서 빠져 더는 그리지 않는다(에셋은 남겨 둠).
     static let dotsAssetName = "PassDots"
-    static let textColor = Color(hex: 0xF1F2F3)
+    static let textColor = FMDesign.textStrong
     static let strokeColor = Color(hex: 0x51565A)
     static let chipFill = Color(hex: 0xC5B998)
     static let chipStroke = Color(hex: 0x80775D)
@@ -113,7 +113,7 @@ struct PassFace: View {
             // 시안 알약: Focus Mate 70x16(위 = brand.y), 번호 65x12(위 = number.y - 4).
             Text(text).font(FontCatalog.text(size, weight: weight)).foregroundStyle(Color(hex: 0xD3D6D8))
                 .padding(.horizontal, 5 * s).padding(.vertical, 0.8 * s)
-                .background(Color(hex: 0x080B0C).opacity(0.8), in: RoundedRectangle(cornerRadius: 3 * s))
+                .background(FMDesign.background.opacity(0.8), in: RoundedRectangle(cornerRadius: 3 * s))
                 .offset(x: point.x * s, y: pillTop * s)
         }
     }

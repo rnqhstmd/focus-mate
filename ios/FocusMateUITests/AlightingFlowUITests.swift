@@ -8,7 +8,7 @@ final class AlightingFlowUITests: XCTestCase {
     private let timeout: TimeInterval = 5
     /// 문장 3개(약 1.7초 간격) + 확인 노출까지 기다리는 여유.
     private let briefingTimeout: TimeInterval = 10
-    private let sentences = ["곧 서울숲 입구에 도착합니다", "버스가 멈추면 일어나주세요", "카드를 찍고 내려주세요"]
+    private let sentences = ["곧 서울숲 입구에 도착해요", "버스가 멈추면 일어나주세요", "카드를 찍고 내려주세요"]
     private let reduceMotion = ["--fm-ui-reduce-motion", "on"]
     private let saveFailureText = "저장하지 못했어요. 다시 눌러주세요."
 
@@ -203,14 +203,14 @@ final class AlightingFlowUITests: XCTestCase {
 
     // MARK: ④ 복원 (AC-4, 13, 14, 21)
 
-    // 깨짐: 도착 카드에 하차 버튼(시안 문구 "이전 여정 이어가기")이나 "새 여정 시작"이 없다(AC-21 시안 우선 변경, R34).
+    // 깨짐: 도착 카드에 하차 버튼("하차 태그하기")이나 "새 여행 시작"이 없다(AC-21 시안 우선 변경, R34).
     func testAC21_도착_여정_카드에는_하차_버튼과_새_여정_시작이_있다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "alightArrived")
 
         let alight = h.app.buttons["open.alighting"]
         XCTAssertTrue(alight.waitForExistence(timeout: timeout))
-        XCTAssertEqual(alight.label, "이전 여정 이어가기")
-        XCTAssertEqual(h.app.buttons["open.preparation"].label, "새 여정 시작")
+        XCTAssertEqual(alight.label, "하차 태그하기")
+        XCTAssertEqual(h.app.buttons["open.preparation"].label, "새 여행 시작")
         XCTAssertFalse(h.app.buttons["이어가기"].exists)
         XCTAssertFalse(h.element("main.resumeJourney").exists)
     }

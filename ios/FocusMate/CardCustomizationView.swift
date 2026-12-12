@@ -43,7 +43,7 @@ struct CardCustomizationView: View {
                     VStack(alignment: .leading, spacing: 2.6) {
                         Text("사진을 자유롭게 배치해보세요.")
                         Text("IC 칩은 고정되고, 카드 밖은 잘려요.")
-                    }.font(FontCatalog.text(12, relativeTo: .caption)).foregroundStyle(Color(hex: 0xB8BFC5))
+                    }.font(FontCatalog.text(12, relativeTo: .caption)).foregroundStyle(FMDesign.textCoolSoft)
                         .padding(.top, 14.3)
                     colors.padding(.top, 28)
                     photos.padding(.top, 21)
@@ -58,7 +58,7 @@ struct CardCustomizationView: View {
                             .accessibilityFocused($noticeFocused)
                     }
                     Text("사진은 이 기기에만 저장돼요. 최대 6장까지 넣을 수 있어요.")
-                        .font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(Color(hex: 0xB0BAC2)).padding(.top, 18)
+                        .font(FontCatalog.text(11, relativeTo: .caption)).foregroundStyle(FMDesign.textCoolMuted).padding(.top, 18)
                     Button { controller.restoreDefault() } label: {
                         // 시안: 글자 아래 3pt에 1pt 밑줄.
                         Text("기본 검정 카드로 되돌리기")
@@ -130,8 +130,8 @@ struct CardCustomizationView: View {
             Button {
                 if controller.requestExit() == .confirmDiscard { confirmsExit = true } else { close() }
             } label: {
-                Image(systemName: "chevron.left").font(.system(size: 16, weight: .regular)).foregroundStyle(Color(hex: 0xF4F4F4))
-                    .frame(width: 52, height: 52).overlay(Circle().stroke(.white, lineWidth: 2))
+                Image(systemName: "chevron.left").font(.system(size: 17, weight: .regular)).foregroundStyle(FMDesign.textStrong)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }.accessibilityLabel("닫기").accessibilityIdentifier("cardCustomization.close")
             Text("카드 꾸미기").font(FontCatalog.text(20, weight: .bold, relativeTo: .title2)).accessibilityAddTraits(.isHeader).accessibilityIdentifier("screen.cardCustomization")
             Spacer(minLength: 0)
@@ -159,7 +159,7 @@ struct CardCustomizationView: View {
                                         .foregroundStyle(Color(hex: entry.0 == "sand" || entry.0 == "ivory" ? 0x121416 : 0xF1F2F3))
                                 }
                             }
-                            .overlay { if isSelected { Circle().stroke(Color(hex: 0xF4F4F4), lineWidth: 2).frame(width: 48, height: 48) } }
+                            .overlay { if isSelected { Circle().stroke(FMDesign.textStrong, lineWidth: 2).frame(width: 48, height: 48) } }
                             .contentShape(Circle().inset(by: -2.5))
                     }.buttonStyle(.plain).accessibilityLabel(entry.1)
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -174,9 +174,9 @@ struct CardCustomizationView: View {
     /// 시안 R39: "직접 고르기" + 사각 견본(현재 배경색). 시스템 ColorPicker는 견본 위에 거의 투명하게 겹쳐 누름만 받는다.
     private var customColor: some View {
         HStack(spacing: 14) {
-            Text("직접 고르기").font(FontCatalog.text(12)).foregroundStyle(Color(hex: 0xBDC5CB))
+            Text("직접 고르기").font(FontCatalog.text(12)).foregroundStyle(FMDesign.textCoolSoft)
             ZStack {
-                Rectangle().fill(Color(hex: 0x111111)).overlay(Color.white.opacity(0x25 / 255))
+                Rectangle().fill(FMDesign.rowFill).overlay(Color.white.opacity(0x25 / 255))
                     .frame(width: 38, height: 32)
                 Rectangle().fill(controller.draft.background.swiftUIColor).frame(width: 28, height: 18)
                     .overlay(Rectangle().stroke(Color(hex: 0x777777), lineWidth: 1))
@@ -204,14 +204,14 @@ struct CardCustomizationView: View {
                 Spacer()
                 PhotosPicker(selection: $pickerItems, maxSelectionCount: CardCustomizationPolicy.maximumPhotos - controller.draft.photos.count,
                              selectionBehavior: .ordered, matching: .images) {
-                    Label("사진 추가", systemImage: "plus").font(FontCatalog.text(12)).foregroundStyle(Color(hex: 0xF3F3F3))
+                    Label("사진 추가", systemImage: "plus").font(FontCatalog.text(12)).foregroundStyle(FMDesign.textStrong)
                         .padding(.horizontal, 12).frame(minHeight: 43)
                         .background(Color(hex: 0x181D20), in: RoundedRectangle(cornerRadius: 9))
-                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color(hex: 0x555E65)))
+                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(FMDesign.strokeSoft))
                 }.disabled(!controller.canAddPhotos).accessibilityIdentifier("cardCustomization.photoPicker")
             }
             if controller.draft.photos.isEmpty {
-                Text("좋아하는 풍경, 소중한 순간을 담아보세요.").font(FontCatalog.text(12)).foregroundStyle(Color(hex: 0xAEB5BB))
+                Text("좋아하는 풍경, 소중한 순간을 담아보세요.").font(FontCatalog.text(12)).foregroundStyle(FMDesign.textCoolMuted)
                     .padding(.top, 22)
             } else {
                 ScrollView(.horizontal) {
@@ -222,7 +222,7 @@ struct CardCustomizationView: View {
                                     // 시안 R40: 53pt 썸네일(#5C6267 테두리), 선택하면 3.5pt 바깥에 60pt 흰 링.
                                     Image(uiImage: image).resizable().scaledToFill().frame(width: 53, height: 53).clipped()
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
-                                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0x5C6267), lineWidth: 1))
+                                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(FMDesign.strokeSoft, lineWidth: 1))
                                         .overlay {
                                             if controller.selectedPhotoID == photo.id {
                                                 RoundedRectangle(cornerRadius: 11).stroke(.white, lineWidth: 2).frame(width: 60, height: 60)

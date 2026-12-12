@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 
-/// W07 새 여정 시작 확인 흐름 (AC-6~12, AC-24 확정).
+/// W07 새 여행 시작 확인 흐름 (AC-6~12, AC-24 확정).
 /// 현재 정류장을 단언하므로 life* 시드만 쓴다(AC-12 제외: 여정 없음만 필요).
 /// 알림이 열린 동안의 불변은 열기 전 값과 안전 버튼으로 닫은 직후 값의 차이로 본다(R6).
 /// AC-11의 alert 버튼은 첫 탭에 닫히므로 진짜 두 번 탭은 재현할 수 없다.
@@ -9,8 +9,8 @@ import XCTest
 @MainActor
 final class NewJourneyUITests: XCTestCase {
     private let timeout: TimeInterval = 5
-    private let alertTitle = "새 여정을 시작할까요?"
-    private let alertBody = "이전 여정은 그만두고 새 여행을 준비해요. 완료 기록은 남기지 않아요."
+    private let alertTitle = "새 여행을 시작할까요?"
+    private let alertBody = "이전 여행은 그만두고 새 여행을 준비해요. 완료 기록은 남기지 않아요."
     private let saveFailureText = "저장하지 못했어요. 다시 눌러주세요."
 
     override func setUp() {
@@ -26,15 +26,15 @@ final class NewJourneyUITests: XCTestCase {
 
     private func openAlert(_ h: FocusMateUIHarness) {
         tapStart(h)
-        XCTAssertTrue(h.alert(titled: alertTitle).waitForExistence(timeout: timeout), "새 여정 alert 없음")
+        XCTAssertTrue(h.alert(titled: alertTitle).waitForExistence(timeout: timeout), "새 여행 alert 없음")
     }
 
     private func confirmButton(_ h: FocusMateUIHarness) -> XCUIElement {
-        h.alertButton("main.newJourney.confirm", label: "새 여정 시작")
+        h.alertButton("main.newJourney.confirm", label: "새 여행 시작")
     }
 
     private func keepButton(_ h: FocusMateUIHarness) -> XCUIElement {
-        h.alertButton("main.newJourney.keep", label: "이전 여정 유지하기")
+        h.alertButton("main.newJourney.keep", label: "이전 여행 유지하기")
     }
 
     private func tapConfirm(_ h: FocusMateUIHarness) {
@@ -174,7 +174,7 @@ final class NewJourneyUITests: XCTestCase {
         XCTAssertEqual(h.element("main.currentStation").value as? String, "뚝섬역")
     }
 
-    // 깨짐: 여정이 없는데 시작 버튼이 계속 "새 여정 시작"이다.
+    // 깨짐: 여정이 없는데 시작 버튼이 계속 "새 여행 시작"이다.
     func testAC9_확정_뒤_재실행하면_시작_버튼은_새_여정_시작이_아니다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifePaused600")
         openAlert(h)
@@ -185,7 +185,7 @@ final class NewJourneyUITests: XCTestCase {
 
         let start = h.app.buttons["open.preparation"]
         XCTAssertTrue(start.waitForExistence(timeout: timeout))
-        XCTAssertNotEqual(start.label, "새 여정 시작")
+        XCTAssertNotEqual(start.label, "새 여행 시작")
         XCTAssertEqual(try h.persistedCurrentStation().id, "ttukseom")
     }
 
@@ -308,7 +308,7 @@ final class NewJourneyUITests: XCTestCase {
 
     // MARK: AC-24 (도착 여정의 새 여정 — AC-21 시안 우선 변경, R34)
 
-    // 깨짐: 도착 여정에 "새 여정 시작"이 없거나, 누르면 확인 창이 열리지 않거나, 유지하기가 저장을 한다.
+    // 깨짐: 도착 여정에 "새 여행 시작"이 없거나, 누르면 확인 창이 열리지 않거나, 유지하기가 저장을 한다.
     func testAC24_도착_여정에도_새_여정_시작이_있고_확인_창을_거친다() throws {
         let h = FocusMateUIHarness.launchLifecycle(seed: "lifeArrived")
         XCTAssertTrue(h.element("screen.main").waitForExistence(timeout: timeout))

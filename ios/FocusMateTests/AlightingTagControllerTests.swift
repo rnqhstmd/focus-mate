@@ -19,7 +19,7 @@ private final class FakeJourneyAlighter: JourneyAlighting {
 
 @MainActor
 final class AlightingTagControllerTests: XCTestCase {
-    private static let success = "집중동행카드 인식됨, 하차했습니다"
+    private static let success = "집중동행카드 인식됨, 하차했어요"
     private static let failure = "저장하지 못했어요. 다시 눌러주세요."
 
     private final class FinishBox {
@@ -153,9 +153,9 @@ final class AlightingTagControllerTests: XCTestCase {
 
     // 깨짐: 승차 문구가 바뀌거나 하차 문구가 다르면 실패.
     func test카드_태그_문구는_승차는_기존과_같고_하차는_하차_문구다() {
-        XCTAssertEqual(CardTagCopy.boarding.recognizedAnnouncement, "집중동행카드 인식됨, 승차했습니다")
+        XCTAssertEqual(CardTagCopy.boarding.recognizedAnnouncement, "집중동행카드 인식됨, 승차했어요")
         XCTAssertEqual(CardTagCopy.boarding.failedAnnouncement, "승차 정보를 저장하지 못했어요. 카드를 다시 대주세요.")
-        XCTAssertEqual(CardTagCopy.alighting.recognizedAnnouncement, "집중동행카드 인식됨, 하차했습니다")
+        XCTAssertEqual(CardTagCopy.alighting.recognizedAnnouncement, "집중동행카드 인식됨, 하차했어요")
         XCTAssertEqual(CardTagCopy.alighting.failedAnnouncement, "저장하지 못했어요. 다시 눌러주세요.")
     }
 

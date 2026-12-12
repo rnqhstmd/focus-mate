@@ -92,7 +92,7 @@ final class BoardingLargeTextUITests: XCTestCase {
         reach(open, in: h.app)
         open.tap()
 
-        let confirmNewJourney = h.alertButton("main.newJourney.confirm", label: "새 여정 시작")
+        let confirmNewJourney = h.alertButton("main.newJourney.confirm", label: "새 여행 시작")
         XCTAssertTrue(confirmNewJourney.waitForExistence(timeout: timeout))
         confirmNewJourney.tap()
 

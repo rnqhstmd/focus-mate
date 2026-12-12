@@ -142,4 +142,28 @@ final class RecordsBrowserTests: XCTestCase {
         XCTAssertFalse(browser.stepDay(by: -1))
         XCTAssertEqual(browser.selectedDay, jan1)
     }
+
+    // 깨짐: ‹ › 버튼 활성 판정이 오늘 이후·연도 경계를 넘으면 실패.
+    func testD12_하루_이동_버튼은_오늘과_연초에서_막힌다() {
+        var browser = RecordsBrowser(today: today)
+        XCTAssertFalse(browser.canStepDay(by: 1))
+        XCTAssertTrue(browser.canStepDay(by: -1))
+        browser.select(.january1(2026))
+        XCTAssertFalse(browser.canStepDay(by: -1))
+        XCTAssertTrue(browser.canStepDay(by: 1))
+    }
+
+    // 깨짐: 오늘 집계가 다른 날 기록을 섞거나 기록이 없을 때 nil이 아니면 실패.
+    func testD08_오늘_집계는_오늘_기록만_세고_없으면_nil이다() {
+        let records = RecordSection(items: [
+            RecordsCalendarTests.record(id: "a", date: "2026-10-15", minutes: 25, completedAt: "2026-10-15T01:00:00Z"),
+            RecordsCalendarTests.record(id: "b", date: "2026-10-15", minutes: 40, completedAt: "2026-10-15T02:00:00Z"),
+            RecordsCalendarTests.record(id: "c", date: "2026-10-14", minutes: 99, completedAt: "2026-10-14T02:00:00Z"),
+        ])
+        let summary = TodayRecordSummary.from(records, today: today)
+        XCTAssertEqual(summary, TodayRecordSummary(count: 2, minutes: 65))
+        XCTAssertEqual(summary?.text, "오늘 2번 · 1 h 5 min 집중했어요")
+        XCTAssertNil(TodayRecordSummary.from(records, today: RecordDay(year: 2026, month: 10, day: 16)))
+        XCTAssertNil(TodayRecordSummary.from(nil, today: today))
+    }
 }

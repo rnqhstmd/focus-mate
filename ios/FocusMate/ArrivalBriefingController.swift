@@ -23,7 +23,7 @@ struct ArrivalBriefingContent: Equatable {
     init(journey: JourneySnapshot) {
         let destination = journey.destinationName
         routeText = "\(journey.busNumber) · \(destination) 도착"
-        sentences = ["곧 \(destination)에 도착합니다", "버스가 멈추면 일어나주세요", "카드를 찍고 내려주세요"]
+        sentences = ["곧 \(destination)에 도착해요", "버스가 멈추면 일어나주세요", "카드를 찍고 내려주세요"]
     }
 }
 

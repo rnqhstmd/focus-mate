@@ -4,9 +4,9 @@ import XCTest
 @MainActor
 final class TimeSelectionUITests: XCTestCase {
     private let timeout: TimeInterval = 5
-    private let noCandidates = "이 시간의 도착 후보가 없어요"
+    private let noCandidates = "가까운 시간을 골라주세요"
     private let needsSelection = "버스와 도착지를 선택하세요"
-    private let ready = "이 여정 준비하기"
+    private let ready = "이 여행 준비하기"
 
     override func setUp() {
         super.setUp()
@@ -36,7 +36,8 @@ final class TimeSelectionUITests: XCTestCase {
         XCTAssertEqual(try value("time.minutesLabel", in: app), "61")
     }
 
-    func testEntryShowsDefault25MinutesWithSingleUnselectedCandidateAndDisabledProceed() throws {
+    // 후보가 1개면 미리 선택돼 바로 진행할 수 있다(D-05, 2026-12-12).
+    func testEntryShowsDefault25MinutesWithSingleCandidateAutoSelectedAndProceedEnabled() throws {
         let app = try openTimeScreen()
 
         XCTAssertEqual(try value("time.minutesLabel", in: app), "25")
@@ -45,10 +46,10 @@ final class TimeSelectionUITests: XCTestCase {
         let candidate = element("time.candidate.2014", in: app)
         XCTAssertTrue(candidate.waitForExistence(timeout: timeout))
         XCTAssertEqual(candidate.label, "지선 2014번, 서울숲 입구, 25분, 5정류장")
-        XCTAssertFalse(candidate.isSelected)
+        XCTAssertTrue(candidate.isSelected)
         let proceed = element("time.proceed", in: app)
-        XCTAssertEqual(proceed.label, needsSelection)
-        XCTAssertFalse(proceed.isEnabled)
+        XCTAssertEqual(proceed.label, ready)
+        XCTAssertTrue(proceed.isEnabled)
     }
 
     func testSixtyToOneTwentyMinutesShowsAllThreeCandidates() throws {

@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class JourneyResumeUITests: XCTestCase {
     private let timeout: TimeInterval = 5
-    private let resumeAnnouncement = "이전 여정을 남은 시간부터 이어갑니다."
+    private let resumeAnnouncement = "이전 여행을 남은 시간부터 이어가요."
 
     override func setUp() {
         super.setUp()

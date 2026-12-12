@@ -26,8 +26,8 @@ enum WidgetPresentation {
         case .setup: title = "설정을 마쳐주세요"; action = "설정 확인"
         case .ready: title = "집중할 시간을 골라보세요"; action = "앱에서 준비"
         case .awaitingDeparture: title = "출발을 기다리고 있어요"; action = "출발 안내"
-        case .running: title = "진행 중인 여정이 있어요"; action = "여정 확인"
-        case .paused: title = "잠시 쉬고 있어요"; action = "여정 확인"
+        case .running: title = "진행 중인 여행이 있어요"; action = "여행 확인"
+        case .paused: title = "잠시 쉬고 있어요"; action = "여행 확인"
         case .arrived: title = "목적지에 도착했어요"; action = "하차 안내"
         }
         let subtitle = [snapshot.journey.busNumber, snapshot.journey.destination].compactMap { $0 }.joined(separator: " · ")
